@@ -1,0 +1,2413 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ಮೊಟ್ಟೆ-ಬಾಳೆಹಣ್ಣು ಮಾಸಿಕ ಲೆಕ್ಕಪತ್ರ</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2F5D50">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ಮೊಟ್ಟೆ-ಬಾಳೆ ಲೆಕ್ಕ">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F6F3EC;
+    --surface:#FFFFFF;
+    --ink:#2B2A24;
+    --muted:#8A8171;
+    --primary:#2F5D50;
+    --primary-dark:#1F423A;
+    --primary-light:#DCE9E4;
+    --govt:#2F5D50;
+    --govt-light:#DCE9E4;
+    --apf:#C97A2B;
+    --apf-light:#F3E3CE;
+    --holiday:#B23A2E;
+    --holiday-light:#F6DAD6;
+    --border:#E2DCC9;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Noto Sans Kannada','Segoe UI',sans-serif;
+  }
+  .ledger{ display:flex; min-height:100vh; }
+  .spine{
+    width:18px;
+    flex-shrink:0;
+    background:linear-gradient(180deg, var(--primary-dark), var(--primary));
+    position:relative;
+  }
+  .spine span{
+    position:absolute;
+    top:50%; left:50%;
+    transform:translate(-50%,-50%) rotate(180deg);
+    writing-mode:vertical-rl;
+    color:rgba(255,255,255,0.85);
+    font-weight:700;
+    font-size:13px;
+    letter-spacing:2px;
+    white-space:nowrap;
+  }
+  .content{ flex:1; padding:22px clamp(14px,3vw,40px) 60px; max-width:1300px; }
+
+  header.top{ margin-bottom:18px; }
+  header.top .eyebrow{
+    font-size:12px; letter-spacing:2px; color:var(--apf); font-weight:700;
+    text-transform:uppercase;
+  }
+  header.top h1{
+    margin:4px 0 2px; font-size:clamp(22px,3vw,30px); font-weight:800; color:var(--primary-dark);
+  }
+  header.top .sub{ color:var(--muted); font-size:14px; }
+
+  .card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:16px 18px;
+    margin-bottom:16px;
+    box-shadow:0 1px 2px rgba(43,42,36,0.04);
+  }
+  .controls-grid{
+    display:flex; flex-wrap:wrap; gap:14px 22px; align-items:flex-end;
+  }
+  .field{ display:flex; flex-direction:column; gap:5px; min-width:150px; }
+  .field label{ font-size:12.5px; color:var(--muted); font-weight:600; }
+  .field input[type=text], .field input[type=month], .field input[type=number]{
+    font-family:'Roboto Mono',monospace;
+    font-size:14px;
+    padding:8px 10px;
+    border:1px solid var(--border);
+    border-radius:6px;
+    background:#FCFBF7;
+    color:var(--ink);
+    width:100%;
+  }
+  .field input[type=text]{ font-family:'Noto Sans Kannada',sans-serif; min-width:220px; }
+  .field input:focus{ outline:2px solid var(--primary); outline-offset:1px; }
+  .btn{
+    font-family:'Noto Sans Kannada',sans-serif;
+    font-weight:700; font-size:14.5px;
+    padding:9px 18px;
+    border-radius:7px;
+    border:none;
+    cursor:pointer;
+    background:var(--primary);
+    color:#fff;
+    transition:background .15s ease;
+  }
+  .btn:hover{ background:var(--primary-dark); }
+  .btn.secondary{ background:var(--surface); color:var(--primary); border:1.5px solid var(--primary); }
+  .btn.secondary:hover{ background:var(--primary-light); }
+  .help-note{
+    font-size:13px; color:var(--primary-dark); background:var(--primary-light);
+    border-left:4px solid var(--primary); padding:9px 12px; border-radius:6px; margin-bottom:16px;
+  }
+
+  .tabs{ display:flex; gap:4px; flex-wrap:wrap; border-bottom:2px solid var(--primary); margin-bottom:0; }
+  .tab-btn{
+    font-family:'Noto Sans Kannada',sans-serif;
+    font-weight:700; font-size:14px;
+    padding:10px 18px 9px;
+    border:1px solid var(--border);
+    border-bottom:none;
+    background:#EFEADB;
+    color:var(--muted);
+    border-radius:8px 8px 0 0;
+    cursor:pointer;
+    position:relative; top:1px;
+  }
+  .tab-btn.active{
+    background:var(--surface);
+    color:var(--primary-dark);
+    border-color:var(--primary);
+    border-bottom:2px solid var(--surface);
+  }
+  .tab-panel{ display:none; background:var(--surface); border:1px solid var(--primary); border-top:none; border-radius:0 0 10px 10px; padding:16px; }
+  .tab-panel.active{ display:block; }
+
+  .table-wrap{ overflow:auto; max-height:58vh; border:1px solid var(--border); border-radius:6px; }
+  table{ border-collapse:collapse; width:100%; min-width:680px; font-size:13.5px; }
+  thead{ position:sticky; top:0; z-index:2; }
+  thead th{
+    background:var(--primary-light);
+    color:var(--primary-dark);
+    font-weight:700;
+    padding:8px 8px;
+    border:1px solid var(--border);
+    text-align:center;
+    white-space:nowrap;
+  }
+  tbody td{
+    padding:6px 8px;
+    border:1px solid var(--border);
+    text-align:center;
+    font-family:'Roboto Mono',monospace;
+  }
+  tbody td.wd{ font-family:'Noto Sans Kannada',sans-serif; }
+  tbody tr.holiday{ background:var(--holiday-light); color:var(--holiday); }
+  tbody tr.holiday input{ background:transparent; }
+  tfoot td{
+    padding:8px; border:1px solid var(--border); font-weight:700; background:#F2EFE3;
+    font-family:'Roboto Mono',monospace;
+  }
+  .num-input{
+    width:64px; padding:5px 4px; text-align:center;
+    border:1px solid var(--border); border-radius:5px;
+    font-family:'Roboto Mono',monospace; font-size:13.5px;
+  }
+  .num-input:disabled{ background:transparent; border-color:transparent; color:var(--holiday); }
+  .print-num{ display:none; }
+  .tag{
+    display:inline-block; padding:3px 9px; border-radius:20px; font-size:12px; font-weight:700;
+    font-family:'Noto Sans Kannada',sans-serif;
+  }
+  .tag.govt{ background:var(--govt-light); color:var(--govt); }
+  .tag.apf{ background:var(--apf-light); color:var(--apf); }
+
+  .holiday-check{ transform:scale(1.4); cursor:pointer; accent-color:var(--primary); }
+  tbody tr.sunday:not(.holiday){ background:#FFF6E3; }
+  tbody tr.sunday.holiday{ background:#EFEDE6; color:var(--muted); }
+  .btn.mini{ padding:3px 9px; font-size:12px; }
+
+  .summary-block{ margin-bottom:26px; }
+  .summary-block h3{
+    display:flex; align-items:center; gap:10px;
+    color:var(--primary-dark); font-size:17px; margin:0 0 10px;
+  }
+  .summary-block h3 .tag{ font-size:12.5px; }
+  .grand{ background:var(--primary-dark) !important; color:#fff !important; }
+
+  .print-row{ margin:14px 0 20px; display:flex; gap:10px; flex-wrap:wrap; }
+
+  .credit-bar{
+    background:var(--primary-dark);
+    color:#fff;
+    text-align:center;
+    font-size:12.5px;
+    padding:6px 10px;
+    letter-spacing:.3px;
+  }
+  .credit-bar a{ color:#fff; text-decoration:underline; }
+  @media print{ .credit-bar{ display:none !important; } }
+
+  @page{ size: A4 landscape; margin: 6mm 6mm 6mm 20mm; }   /* ಎಡ ಅಂಚು ಫೈಲ್ ರಂಧ್ರಕ್ಕಾಗಿ */
+  @media print{
+    .spine, .tabs, .print-row, .controls-grid button, .no-print{ display:none !important; }
+    .tab-panel{ display:block !important; border:none; padding:0; page-break-after:always; }
+    .tab-panel:last-child{ page-break-after:auto; }
+    body{ background:#fff; }
+    .card{ box-shadow:none; }
+    .content{ padding:0 !important; max-width:none !important; }
+
+    /* Fix: table-wrap was clipping columns/rows because of max-height + overflow:auto,
+       which does not paginate on print — content outside the scrollable box was lost. */
+    .table-wrap{
+      overflow:visible !important;
+      max-height:none !important;
+      border:none !important;
+    }
+    table{
+      width:100% !important;
+      min-width:0 !important;
+      table-layout:auto !important;
+      font-size:12px !important;
+    }
+    thead{ display:table-header-group; } /* repeat header row on every printed page */
+    tr{ page-break-inside:avoid; }
+    thead th, tbody td, tfoot td{ padding:4px 5px !important; }
+    /* Attendance table has ~25 columns, so it needs a smaller size than other tables,
+       but still legible — bumped up from the earlier unreadable 8px. */
+    #panel-attendance table{ font-size:11px !important; }
+    #panel-attendance thead th, #panel-attendance tbody td{ padding:3px 3px !important; }
+    .summary-block{ margin-bottom:14px; }
+
+    /* Fix: narrow fixed-width number inputs were clipping 2-digit values on print.
+       For print, hide the editable input and show the full value as plain text instead. */
+    .num-input{ display:none !important; }
+    .print-num{
+      display:inline-block !important;
+      width:auto !important;
+      min-width:14px;
+      text-align:center;
+      font-family:'Roboto Mono',monospace;
+      white-space:nowrap;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="credit-bar">Designed &amp; Developed by PRAVEENKUMAR KULKARNI, Teacher, GHPKBS Kusugal, Dist: Dharwad | Tq: Hubballi | 📞 <a href="tel:9739749483">9739749483</a></div>
+<div class="ledger">
+  <div class="spine"><span>ಮಧ್ಯಾಹ್ನ ಉಪಾಹಾರ ಲೆಕ್ಕ ಪುಸ್ತಕ</span></div>
+  <div class="content">
+    <header class="top">
+      <div class="eyebrow">ಶಾಲಾ ಪೌಷ್ಟಿಕ ಆಹಾರ ಲೆಕ್ಕಪತ್ರ</div>
+      <h1 id="schoolTitle">ಬೇಯಿಸಿದ ಮೊಟ್ಟೆ ಮತ್ತು ಬಾಳೆಹಣ್ಣಿನ ಮಾಸಿಕ ಲೆಕ್ಕಪತ್ರ</h1>
+      <div class="sub">ಸರ್ಕಾರ (ಸೋಮ, ಮಂಗಳ) ಮತ್ತು ಅಜೀಮ್ ಪ್ರೇಮ್‌ಜಿ ಫೌಂಡೇಷನ್ (ಬುಧ, ಗುರು, ಶುಕ್ರ, ಶನಿ) ಅನುದಾನದ ಲೆಕ್ಕ ಪ್ರತ್ಯೇಕವಾಗಿ ದಾಖಲಿಸಿ</div>
+    </header>
+
+    <div class="help-note">
+      "ತರಗತಿವಾರು ಹಾಜರಾತಿ" ಟ್ಯಾಬ್‌ನಲ್ಲಿ ಪ್ರತಿದಿನ, ಪ್ರತಿ ತರಗತಿಗೆ (ಎಲ್.ಕೆ.ಜಿಯಿಂದ 7ನೇ ತರಗತಿವರೆಗೆ) ಎಷ್ಟು ಮಕ್ಕಳು ಮೊಟ್ಟೆ ಮತ್ತು ಎಷ್ಟು ಮಕ್ಕಳು ಬಾಳೆಹಣ್ಣು ಇಷ್ಟಪಡುತ್ತಾರೆ ಎಂಬ ಸಂಖ್ಯೆಯನ್ನು ಮಾತ್ರ ನಮೂದಿಸಿ. ವೆಚ್ಚ, ಒಟ್ಟು ಮೊತ್ತ ಮತ್ತು ಸಂಸ್ಥೆವಾರು ಕ್ರೋಢೀಕರಣ ಆ ಸಂಖ್ಯೆಗಳಿಂದ ತಾನಾಗಿಯೇ ಲೆಕ್ಕವಾಗುತ್ತದೆ.
+      <br><b>ಗಮನಿಸಿ:</b> ಪ್ರತಿ ತಿಂಗಳ ಡೇಟಾ ಪ್ರತ್ಯೇಕವಾಗಿ ಸೇವ್ ಆಗುತ್ತದೆ — ಒಂದು ತಿಂಗಳಿನ ಪಟ್ಟಿ ತಯಾರಿಸಿದ ನಂತರ ಮೇಲಿನ "ತಿಂಗಳು" ಆಯ್ಕೆಯನ್ನು ಬದಲಾಯಿಸಿ ಬೇರೆ ತಿಂಗಳಿಗೆ ಹೋದರೂ, ಮತ್ತೆ ಹಳೆಯ ತಿಂಗಳಿಗೆ ಹಿಂತಿರುಗಿದಾಗ ಅದರ ಎಲ್ಲಾ ಡೇಟಾ ಹಾಗೆಯೇ ಸಿಗುತ್ತದೆ.
+    </div>
+
+    <div class="card">
+      <div class="controls-grid">
+        <div class="field">
+          <label for="schoolNameInput">ಶಾಲೆಯ ಹೆಸರು</label>
+          <input type="text" id="schoolNameInput" placeholder="ಶಾಲೆಯ ಹೆಸರು ನಮೂದಿಸಿ">
+        </div>
+        <div class="field">
+          <label for="headNameInput">ಮುಖ್ಯ ಶಿಕ್ಷಕರ ಹೆಸರು</label>
+          <input type="text" id="headNameInput" placeholder="ಮುಖ್ಯ ಶಿಕ್ಷಕರ ಹೆಸರು">
+        </div>
+        <div class="field">
+          <label for="headMobileInput">ಮುಖ್ಯ ಶಿಕ್ಷಕರ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ</label>
+          <input type="text" id="headMobileInput" inputmode="numeric" placeholder="ಮೊಬೈಲ್ ಸಂಖ್ಯೆ">
+        </div>
+        <div class="field">
+          <label for="diseInput">ಶಾಲಾ ಡೈಸ್ ಕೋಡ್</label>
+          <input type="text" id="diseInput" inputmode="numeric" placeholder="ಡೈಸ್ ಕೋಡ್">
+        </div>
+        <div class="field">
+          <label for="clusterInput">ಕ್ಲಸ್ಟರ್ ಹೆಸರು</label>
+          <input type="text" id="clusterInput" placeholder="ಕ್ಲಸ್ಟರ್ ಹೆಸರು">
+        </div>
+        <div class="field">
+          <label for="placeInput">ಸ್ಥಳ (ಯು.ಸಿ / ವರದಿಗಳಿಗಾಗಿ)</label>
+          <input type="text" id="placeInput" placeholder="ಸ್ಥಳ">
+        </div>
+        <div class="field">
+          <label for="monthInput">ತಿಂಗಳು ಆಯ್ಕೆಮಾಡಿ</label>
+          <input type="month" id="monthInput">
+        </div>
+        <div class="field">
+          <label for="eggPriceInput">ಮೊಟ್ಟೆ ಬೆಲೆ (₹ / ಮಗು)</label>
+          <input type="number" id="eggPriceInput" min="0" step="0.5" value="5.5">
+        </div>
+        <div class="field">
+          <label for="bananaPriceInput">ಬಾಳೆಹಣ್ಣು ಬೆಲೆ (₹ / ಮಗು)</label>
+          <input type="number" id="bananaPriceInput" min="0" step="0.5" value="6">
+        </div>
+        <div class="field">
+          <label for="cylRateInput">ಸಿಲಿಂಡರ್ (₹ / ಮೊಟ್ಟೆ ತಿಂದ ಮಗು)</label>
+          <input type="number" id="cylRateInput" min="0" step="0.05" value="0.5">
+        </div>
+        <div class="field">
+          <button class="btn" id="generateBtn" type="button">ತಿಂಗಳ ಪಟ್ಟಿ ತಯಾರಿಸಿ</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="print-row no-print">
+      <button class="btn" id="pullFormBtn" type="button">ಫಾರ್ಮ್‌ನಿಂದ ಮಾಹಿತಿ ತರಿಸಿ</button>
+      <button class="btn secondary" id="printBtn" type="button">ಸಂಪೂರ್ಣ ವರದಿ ಪ್ರಿಂಟ್ ಮಾಡಿ</button>
+      <button class="btn secondary" id="excelBtn" type="button">ಎಕ್ಸೆಲ್ ಡೌನ್‌ಲೋಡ್ (ಈ ತಿಂಗಳು)</button>
+      <button class="btn secondary" id="attExcelBtn" type="button">ತರಗತಿವಾರು ಹಾಜರಾತಿ (ಎಕ್ಸೆಲ್)</button>
+      <button class="btn secondary" id="apfGovtBtn" type="button">APF / GOVT ವರದಿ (ಎಕ್ಸೆಲ್)</button>
+      <button class="btn secondary" id="attPdfBtn" type="button">ತರಗತಿವಾರು ಹಾಜರಾತಿ (PDF)</button>
+      <button class="btn secondary" id="apfGovtPdfBtn" type="button">APF / GOVT ವರದಿ (PDF)</button>
+      <button class="btn secondary" id="ksheeraBtn" type="button">ಕ್ಷೀರಭಾಗ್ಯ ವರದಿ (ಎಕ್ಸೆಲ್)</button>
+      <button class="btn secondary" id="bisiyootaBtn" type="button">ಬಿಸಿಯೂಟ ವರದಿ (ಎಕ್ಸೆಲ್)</button>
+      <button class="btn secondary" id="exportBtn" type="button">JSON ಎಕ್ಸ್‌ಪೋರ್ಟ್ (ಎಲ್ಲಾ ತಿಂಗಳು)</button>
+      <button class="btn secondary" id="importBtn" type="button">JSON ಇಂಪೋರ್ಟ್</button>
+      <input type="file" id="importFile" accept="application/json,.json" style="display:none;">
+      <button class="btn secondary" id="clearBtn" type="button">ಸೇವ್ ಆಗಿರುವ ಡೇಟಾ ಅಳಿಸಿ</button>
+    </div>
+
+    <div class="help-note no-print" id="pullStatus" style="display:none; white-space:pre-line;"></div>
+
+    <div class="tabs" id="tabsBar"></div>
+    <div id="panelsWrap"></div>
+  </div>
+</div>
+
+<script>
+const GROUPS = [
+  {key:'lkg', label:'ಎಲ್.ಕೆ.ಜಿ'},
+  {key:'ukg', label:'ಯು.ಕೆ.ಜಿ'},
+  {key:'g15', label:'1 ರಿಂದ 5ನೇ ತರಗತಿ'},
+  {key:'g67', label:'6 ರಿಂದ 7ನೇ ತರಗತಿ'},
+  {key:'others', label:'ಇತರೆ (SATS ನಲ್ಲಿ ಇಲ್ಲದ ಮಕ್ಕಳು)'},
+];
+const WEEKDAY_NAMES = {0:'ಭಾನುವಾರ',1:'ಸೋಮವಾರ',2:'ಮಂಗಳವಾರ',3:'ಬುಧವಾರ',4:'ಗುರುವಾರ',5:'ಶುಕ್ರವಾರ',6:'ಶನಿವಾರ'};
+const FUNDER_LABEL = {govt:'ಸರ್ಕಾರ', apf:'ಎ.ಪಿ.ಎಫ್'};
+
+const ATT_CLASSES = [
+  {key:'lkg', label:'ಎಲ್.ಕೆ.ಜಿ', group:'lkg'},
+  {key:'ukg', label:'ಯು.ಕೆ.ಜಿ', group:'ukg'},
+  {key:'c1', label:'1ನೇ ತರಗತಿ', group:'g15'},
+  {key:'c2', label:'2ನೇ ತರಗತಿ', group:'g15'},
+  {key:'c3', label:'3ನೇ ತರಗತಿ', group:'g15'},
+  {key:'c4', label:'4ನೇ ತರಗತಿ', group:'g15'},
+  {key:'c5', label:'5ನೇ ತರಗತಿ', group:'g15'},
+  {key:'c6', label:'6ನೇ ತರಗತಿ', group:'g67'},
+  {key:'c7', label:'7ನೇ ತರಗತಿ', group:'g67'},
+  {key:'others', label:'ಇತರೆ', group:'others'},
+];
+
+let state = {
+  eggPrice: 5.5,
+  bananaPrice: 6,
+  cylRate: 0.5,
+  days: [], // {date, day, weekday, weekdayName, funder, holiday, meals:{bisi,ksheera,poorak}}
+  attendance: {}, // {date: {classKey: {egg, banana}}}
+  grants: null,   // {apf:{received, opening}, govt:{received, otherIn, otherOut, opening}} — ಯು.ಸಿ ಅನುದಾನ (ತಿಂಗಳಿಗೊಂದು)
+  currentMonth: '' // 'YYYY-MM' of the month currently loaded in memory
+};
+let activeTab = 'days';
+
+const $ = (id) => document.getElementById(id);
+
+// ಪ್ರತಿ ದಿನದ ಊಟ/ಆಹಾರ ಟಿಕ್: bisi = ಬಿಸಿಯೂಟ, ksheera = ಕ್ಷೀರಭಾಗ್ಯ, poorak = ಪೂರಕ ಪೌಷ್ಟಿಕ ಆಹಾರ (ಮೊಟ್ಟೆ/ಬಾಳೆಹಣ್ಣು)
+const MEAL_DEFS = [
+  {key:'bisi', label:'ಬಿಸಿಯೂಟ'},
+  {key:'ksheera', label:'ಕ್ಷೀರಭಾಗ್ಯ'},
+  {key:'poorak', label:'ಪೂರಕ ಪೌಷ್ಟಿಕ ಆಹಾರ (ಮೊಟ್ಟೆ/ಬಾಳೆ)'},
+];
+// ಹಳೆಯ ಸೇವ್ ಆದ ಡೇಟಾದಲ್ಲಿ meals ಇರುವುದಿಲ್ಲ — ರಜೆ ಇಲ್ಲದ ದಿನ = ಮೂರೂ ಟಿಕ್, ರಜೆ = ಯಾವುದೂ ಇಲ್ಲ
+function normalizeDays(){
+  state.days.forEach(d => {
+    if(!d.meals){
+      const on = !d.holiday;
+      const wdn = new Date(d.date + 'T00:00:00').getDay();
+      d.meals = {bisi:on, ksheera:on && wdn !== 6, poorak:on};
+    }
+    d.holiday = !(d.meals.bisi || d.meals.ksheera || d.meals.poorak);
+    if(d.weekday === 0 && !d.weekdayName) d.weekdayName = WEEKDAY_NAMES[0];
+  });
+}
+// ಮೊಟ್ಟೆ/ಬಾಳೆಹಣ್ಣು ಲೆಕ್ಕಕ್ಕೆ ಈ ದಿನ ಪರಿಗಣಿಸಬೇಕೇ?
+const eggOn = (d) => !d.holiday && !!(d.meals && d.meals.poorak);
+
+// Each calendar month gets its OWN storage slot, so generating/opening a
+// different month never overwrites another month's saved data.
+// ಪ್ರತಿ ಫೈಲ್‌ಗೆ ತನ್ನದೇ ಸಂಗ್ರಹ ಸ್ಥಳ: ಬ್ರೌಸರ್ ಒಂದೇ ಕಂಪ್ಯೂಟರ್‌ನ ಎಲ್ಲಾ ಫೈಲ್‌ಗಳಿಗೆ ಒಂದೇ ಸಂಗ್ರಹ ಕೊಡುತ್ತದೆ,
+// ಅದಕ್ಕೇ ಎರಡು ಶಾಲೆಯ ಫೈಲ್ ಒಂದೇ ಮಾಹಿತಿ ತೋರಿಸುತ್ತಿತ್ತು. ಈಗ ಫೈಲ್‌ನ ಹೆಸರು/ಫೋಲ್ಡರ್ ಆಧಾರದ ಮೇಲೆ ಪ್ರತ್ಯೇಕ ಕೀ ಆಗುತ್ತದೆ.
+// SCHOOL_ID ಅನ್ನು ಹೀಗೆ ಬದಲಿಸಿದರೆ (ಉದಾ: "kusugal") ಫೈಲ್ ಹೆಸರು/ಫೋಲ್ಡರ್ ಬದಲಾದರೂ ಮಾಹಿತಿ ಉಳಿಯುತ್ತದೆ.
+const SCHOOL_ID = 'gopanakoppa';
+const STORAGE_PREFIX = (function(){
+  let id = SCHOOL_ID;
+  if(!id){
+    let path = '';
+    try{ path = decodeURIComponent(location.pathname || ''); }catch(e){ path = location.pathname || ''; }
+    id = path;
+    let h = 5381; for(let i=0;i<id.length;i++){ h = ((h*33) ^ id.charCodeAt(i)) >>> 0; }
+    id = 'f' + h.toString(36);
+  }
+  return 'mdmLedger_' + id;
+})();
+const META_KEY = STORAGE_PREFIX + '_meta';
+const MONTHS_KEY = STORAGE_PREFIX + '_months';
+
+function defaultGrants(){
+  return {apf:{received:0, opening:null}, govt:{received:0, otherIn:0, otherOut:0, opening:null}};
+}
+function normGrants(g){
+  const d = defaultGrants();
+  if(!g) return d;
+  return {apf:Object.assign(d.apf, g.apf || {}), govt:Object.assign(d.govt, g.govt || {})};
+}
+state.grants = defaultGrants();
+
+function monthStorageKey(month){ return STORAGE_PREFIX + ':' + month; }
+
+function getSavedMonths(){
+  try{
+    const raw = localStorage.getItem(MONTHS_KEY);
+    return raw ? JSON.parse(raw) : [];
+  }catch(e){ return []; }
+}
+
+function registerSavedMonth(month){
+  if(!month) return;
+  try{
+    const months = getSavedMonths();
+    if(!months.includes(month)){
+      months.push(month);
+      months.sort();
+      localStorage.setItem(MONTHS_KEY, JSON.stringify(months));
+    }
+  }catch(e){ /* ignore */ }
+}
+
+function saveMonthData(month){
+  if(!month) return;
+  try{
+    const payload = {
+      eggPrice: state.eggPrice,
+      bananaPrice: state.bananaPrice,
+      cylRate: state.cylRate,
+      days: state.days,
+      attendance: state.attendance,
+      grants: state.grants
+    };
+    localStorage.setItem(monthStorageKey(month), JSON.stringify(payload));
+    registerSavedMonth(month);
+  }catch(e){
+    console.warn('ಡೇಟಾ ಸೇವ್ ಆಗಲಿಲ್ಲ:', e);
+  }
+}
+
+function loadMonthData(month){
+  if(!month) return null;
+  try{
+    const raw = localStorage.getItem(monthStorageKey(month));
+    return raw ? JSON.parse(raw) : null;
+  }catch(e){
+    console.warn('ಸೇವ್ ಆದ ಡೇಟಾ ಓದಲು ಆಗಲಿಲ್ಲ:', e);
+    return null;
+  }
+}
+
+function saveMeta(){
+  try{
+    const payload = {
+      schoolName: $('schoolNameInput').value,
+      headName: $('headNameInput').value,
+      headMobile: $('headMobileInput').value,
+      dise: $('diseInput').value,
+      cluster: $('clusterInput').value,
+      place: $('placeInput').value,
+      lastMonth: $('monthInput').value
+    };
+    localStorage.setItem(META_KEY, JSON.stringify(payload));
+  }catch(e){
+    console.warn('ಸೆಟ್ಟಿಂಗ್ ಸೇವ್ ಆಗಲಿಲ್ಲ:', e);
+  }
+}
+
+// saveState() is called after every edit (holiday toggle, attendance number,
+// price change, school name...). It now saves the school-name/last-opened-month
+// as shared settings, AND saves the days/attendance/prices under a key specific
+// to state.currentMonth — so every month keeps its own separate saved copy.
+function saveState(){
+  saveMeta();
+  if(state.currentMonth){
+    saveMonthData(state.currentMonth);
+  }
+}
+
+function loadState(){
+  try{
+    const rawMeta = localStorage.getItem(META_KEY);
+    const meta = rawMeta ? JSON.parse(rawMeta) : null;
+
+    if(meta && meta.schoolName){
+      $('schoolNameInput').value = meta.schoolName;
+      $('schoolTitle').textContent = meta.schoolName + ' - ಮೊಟ್ಟೆ/ಬಾಳೆಹಣ್ಣು ಲೆಕ್ಕಪತ್ರ';
+    }
+
+    if(meta){
+      $('headNameInput').value = meta.headName || '';
+      $('headMobileInput').value = meta.headMobile || '';
+      $('diseInput').value = meta.dise || '';
+      $('clusterInput').value = meta.cluster || '';
+      $('placeInput').value = meta.place || '';
+    }
+
+    const lastMonth = meta && meta.lastMonth ? meta.lastMonth : '';
+    if(lastMonth){
+      $('monthInput').value = lastMonth;
+    }
+    state.currentMonth = lastMonth;
+
+    const saved = lastMonth ? loadMonthData(lastMonth) : null;
+    if(saved){
+      state.eggPrice = saved.eggPrice != null ? saved.eggPrice : 5.5;
+      state.bananaPrice = saved.bananaPrice != null ? saved.bananaPrice : 6;
+      state.cylRate = saved.cylRate != null ? saved.cylRate : 0.5;
+      state.days = saved.days || [];
+      state.attendance = saved.attendance || {};
+      state.grants = normGrants(saved.grants);
+    }
+
+    $('eggPriceInput').value = state.eggPrice;
+    $('bananaPriceInput').value = state.bananaPrice;
+    $('cylRateInput').value = state.cylRate;
+  }catch(e){
+    console.warn('ಸೇವ್ ಆದ ಡೇಟಾ ಓದಲು ಆಗಲಿಲ್ಲ:', e);
+  }
+}
+
+function fmtDate(dateStr){
+  const [y,m,d] = dateStr.split('-');
+  return `${d}-${m}-${y}`;
+}
+function money(n){
+  return '₹' + (Math.round(n*100)/100).toLocaleString('en-IN');
+}
+
+function generateMonth(){
+  const val = $('monthInput').value;
+  if(!val){ alert('ದಯವಿಟ್ಟು ತಿಂಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ'); return; }
+  state.currentMonth = val;
+  const [y,m] = val.split('-').map(Number);
+  const daysInMonth = new Date(y, m, 0).getDate();
+  const newDays = [];
+  for(let d=1; d<=daysInMonth; d++){
+    const dt = new Date(y, m-1, d);
+    const wd = dt.getDay();
+    const dateStr = `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const existing = state.days.find(x => x.date === dateStr);
+    const funder = (wd === 1 || wd === 2) ? 'govt' : 'apf';
+    // ಭಾನುವಾರ ಮೊದಲೇ ಯಾವುದೂ ಟಿಕ್ ಆಗಿರುವುದಿಲ್ಲ (ರಜೆ); ಬೇಕಾದರೆ ಟಿಕ್ ಮಾಡಿ ಸೇರಿಸಬಹುದು.
+    let meals;
+    if(existing && existing.meals) meals = Object.assign({}, existing.meals);
+    else if(existing) meals = existing.holiday ? {bisi:false,ksheera:false,poorak:false} : {bisi:true,ksheera:wd !== 6,poorak:true};
+    else { const on = wd !== 0; meals = {bisi:on, ksheera:on && wd !== 6, poorak:on}; }  // ಶನಿವಾರ ಕ್ಷೀರಭಾಗ್ಯ ಮೊದಲು ಅನ್‌ಚೆಕ್
+    newDays.push({
+      date: dateStr, day: d, weekday: wd,
+      weekdayName: WEEKDAY_NAMES[wd], funder,
+      meals, holiday: !(meals.bisi || meals.ksheera || meals.poorak)
+    });
+  }
+  state.days = newDays;
+
+  const freshAtt = {};
+  newDays.forEach(d => {
+    const ex = state.attendance[d.date];
+    const row = {};
+    ATT_CLASSES.forEach(c => {
+      const exC = ex && ex[c.key];
+      row[c.key] = {
+        egg: exC && exC.egg != null ? exC.egg : 0,
+        banana: exC && exC.banana != null ? exC.banana : 0
+      };
+      if(exC && exC.present != null) row[c.key].present = exC.present;
+      if(exC && exC.enrolled != null) row[c.key].enrolled = exC.enrolled;
+    });
+    freshAtt[d.date] = row;
+  });
+  state.attendance = freshAtt;
+
+  renderAll();
+  saveState();
+}
+
+function toggleMeal(dateStr, key, checked){
+  const dayObj = state.days.find(d => d.date === dateStr);
+  if(dayObj){
+    if(!dayObj.meals) dayObj.meals = {bisi:false, ksheera:false, poorak:false};
+    dayObj.meals[key] = checked;
+    dayObj.holiday = !(dayObj.meals.bisi || dayObj.meals.ksheera || dayObj.meals.poorak);
+  }
+  renderAll();
+  saveState();
+}
+// ಒಂದು ದಿನದ ಎಲ್ಲಾ ಮೂರು ಟಿಕ್‌ಗಳನ್ನು ಒಮ್ಮೆಗೇ ಹಾಕಲು/ತೆಗೆಯಲು
+function setAllMeals(dateStr, checked){
+  const dayObj = state.days.find(d => d.date === dateStr);
+  if(dayObj){
+    dayObj.meals = {bisi:checked, ksheera:checked, poorak:checked};
+    dayObj.holiday = !checked;
+  }
+  renderAll();
+  saveState();
+}
+
+function updateAttendance(dateStr, classKey, field, value){
+  const v = Math.max(0, parseInt(value, 10) || 0);
+  if(!state.attendance[dateStr]) state.attendance[dateStr] = {};
+  if(!state.attendance[dateStr][classKey]) state.attendance[dateStr][classKey] = {egg:0, banana:0};
+  state.attendance[dateStr][classKey][field] = v;
+  updateAttendanceTotalsOnly();
+  renderSummary();
+  saveState();
+}
+
+function renderDaysPanel(){
+  const wrap = $('panel-days');
+  if(!state.days.length){
+    wrap.innerHTML = '<p style="color:var(--muted);padding:10px 0;">ಮೇಲಿನಿಂದ ತಿಂಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ "ತಿಂಗಳ ಪಟ್ಟಿ ತಯಾರಿಸಿ" ಕ್ಲಿಕ್ ಮಾಡಿ.</p>';
+    return;
+  }
+  let rows = state.days.map(d => {
+    const m = d.meals || {};
+    const sun = d.weekday === 0;
+    const chk = MEAL_DEFS.map(md => `<td>
+        <input type="checkbox" class="holiday-check" ${m[md.key] ? 'checked' : ''}
+          onchange="toggleMeal('${d.date}','${md.key}', this.checked)"></td>`).join('');
+    const all = (m.bisi && m.ksheera && m.poorak);
+    return `
+    <tr class="${d.holiday ? 'holiday' : ''}${sun ? ' sunday' : ''}">
+      <td>${fmtDate(d.date)}</td>
+      <td class="wd">${d.weekdayName}</td>
+      <td><span class="tag ${d.funder}">${FUNDER_LABEL[d.funder]}</span></td>
+      ${chk}
+      <td class="no-print"><button type="button" class="btn secondary mini" onclick="setAllMeals('${d.date}', ${all ? 'false' : 'true'})">${all ? 'ಎಲ್ಲಾ ತೆಗೆ' : 'ಎಲ್ಲಾ ಟಿಕ್'}</button></td>
+      <td>${d.holiday ? 'ರಜೆ' : ''}</td>
+    </tr>`;
+  }).join('');
+  const cnt = (k) => state.days.filter(d => d.meals && d.meals[k]).length;
+  wrap.innerHTML = `
+    <p style="color:var(--muted); font-size:13.5px; margin-top:0;">
+      ಈ ತಿಂಗಳ ಎಲ್ಲಾ ದಿನಗಳ ಪಟ್ಟಿ (ಭಾನುವಾರ ಸಹಿತ). ಆ ದಿನ ಯಾವ ಆಹಾರ ನೀಡಲಾಗಿದೆಯೋ ಅದನ್ನು ಟಿಕ್ ಮಾಡಿ:
+      <b>ಬಿಸಿಯೂಟ</b>, <b>ಕ್ಷೀರಭಾಗ್ಯ</b>, <b>ಪೂರಕ ಪೌಷ್ಟಿಕ ಆಹಾರ</b> (ಮೊಟ್ಟೆ/ಬಾಳೆಹಣ್ಣು).
+      ಶನಿವಾರ ಕ್ಷೀರಭಾಗ್ಯ ಮೊದಲು ಅನ್‌ಚೆಕ್ ಇರುತ್ತದೆ, ಬೇಕಾದರೆ ಟಿಕ್ ಮಾಡಿ. ಭಾನುವಾರ ಆಹಾರ ನೀಡಬೇಕಾದರೆ ಆ ದಿನದ ಟಿಕ್ ಹಾಕಿ. ಮೂರೂ ಟಿಕ್ ತೆಗೆದರೆ ಆ ದಿನ ರಜೆ ಎಂದು ಪರಿಗಣಿಸಲಾಗುತ್ತದೆ.
+      ಪೂರಕ ಪೌಷ್ಟಿಕ ಆಹಾರ ಟಿಕ್ ಇಲ್ಲದ ದಿನ ಮೊಟ್ಟೆ/ಬಾಳೆ ಲೆಕ್ಕಕ್ಕೆ ಸೇರುವುದಿಲ್ಲ.
+    </p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>ದಿನಾಂಕ</th><th>ವಾರ</th><th>ಅನುದಾನ ಸಂಸ್ಥೆ</th>
+        <th>ಬಿಸಿಯೂಟ</th><th>ಕ್ಷೀರಭಾಗ್ಯ</th><th>ಪೂರಕ ಪೌಷ್ಟಿಕ ಆಹಾರ<br><small>(ಮೊಟ್ಟೆ/ಬಾಳೆ)</small></th>
+        <th class="no-print">ತ್ವರಿತ</th><th>ಸ್ಥಿತಿ</th></tr></thead>
+      <tbody>${rows}</tbody>
+      <tfoot><tr><td colspan="3" style="text-align:left;">ಒಟ್ಟು ದಿನಗಳು</td>
+        <td>${cnt('bisi')}</td><td>${cnt('ksheera')}</td><td>${cnt('poorak')}</td>
+        <td class="no-print"></td><td>ರಜೆ: ${state.days.filter(d => d.holiday).length}</td></tr></tfoot>
+    </table></div>`;
+}
+
+const ATT_FUNDERS = [
+  {key:'apf',  title:'ಎ.ಪಿ.ಎಫ್ (ಅಜೀಂ ಪ್ರೇಮ್‌ಜಿ ಫೌಂಡೇಶನ್) ಹಾಜರಾತಿ'},
+  {key:'govt', title:'ಸರಕಾರದ ಹಾಜರಾತಿ'}
+];
+
+// ಒಂದು ಅನುದಾನ ಸಂಸ್ಥೆಯ ದಿನಗಳ ಮೊತ್ತಗಳು
+function attTotalsFor(funder){
+  const classTotals = {};
+  ATT_CLASSES.forEach(c => classTotals[c.key] = {egg:0, banana:0});
+  let grandEgg = 0, grandBanana = 0;
+  state.days.filter(d => d.funder === funder && eggOn(d)).forEach(d => {
+    const rec = state.attendance[d.date] || {};
+    ATT_CLASSES.forEach(c => {
+      const e = rec[c.key] || {egg:0, banana:0};
+      classTotals[c.key].egg += e.egg || 0; classTotals[c.key].banana += e.banana || 0;
+      grandEgg += e.egg || 0; grandBanana += e.banana || 0;
+    });
+  });
+  return {classTotals, grandEgg, grandBanana};
+}
+
+function renderAttendancePanel(){
+  const wrap = $('panel-attendance');
+  if(!wrap) return;
+  if(!state.days.length){
+    wrap.innerHTML = '<p style="color:var(--muted);padding:10px 0;">ಮೊದಲು ತಿಂಗಳ ಪಟ್ಟಿ ತಯಾರಿಸಿ.</p>';
+    return;
+  }
+  const headClassCols = ATT_CLASSES.map(c => `<th colspan="2">${c.label}</th>`).join('');
+  const subHeadCols = ATT_CLASSES.map(() => `<th>ಮೊಟ್ಟೆ</th><th>ಬಾಳೆ</th>`).join('');
+
+  const section = (f) => {
+    const days = state.days.filter(d => d.funder === f.key);
+    const T = attTotalsFor(f.key);
+    const rows = days.map(d => {
+      const rec = state.attendance[d.date] || {};
+      const off = !eggOn(d);
+      const disabled = off ? 'disabled' : '';
+      let rowEgg = 0, rowBanana = 0;
+      const cells = ATT_CLASSES.map(c => {
+        const e = off ? {egg:0,banana:0} : (rec[c.key] || {egg:0, banana:0});
+        if(!off){ rowEgg += e.egg; rowBanana += e.banana; }
+        return `<td><input type="number" min="0" class="num-input" ${disabled}
+                  value="${off ? '' : e.egg}"
+                  oninput="updateAttendance('${d.date}','${c.key}','egg', this.value)"><span class="print-num">${off ? '' : e.egg}</span></td>
+                <td><input type="number" min="0" class="num-input" ${disabled}
+                  value="${off ? '' : e.banana}"
+                  oninput="updateAttendance('${d.date}','${c.key}','banana', this.value)"><span class="print-num">${off ? '' : e.banana}</span></td>`;
+      }).join('');
+      return `
+        <tr class="${d.holiday ? 'holiday' : ''}">
+          <td>${fmtDate(d.date)}</td>
+          <td class="wd">${d.weekdayName}</td>
+          ${cells}
+          <td id="rowEgg-${d.date}">${off ? '-' : rowEgg}</td>
+          <td id="rowBanana-${d.date}">${off ? '-' : rowBanana}</td>
+          <td id="rowAll-${d.date}">${off ? '-' : (rowEgg + rowBanana)}</td>
+        </tr>`;
+    }).join('');
+    const footCols = ATT_CLASSES.map(c => `<td id="classEgg-${f.key}-${c.key}">${T.classTotals[c.key].egg}</td><td id="classBanana-${f.key}-${c.key}">${T.classTotals[c.key].banana}</td>`).join('');
+    return `
+      <h3 style="margin:18px 0 8px; color:var(--primary);">${f.title}</h3>
+      <div class="table-wrap"><table>
+        <thead>
+          <tr>
+            <th rowspan="2">ದಿನಾಂಕ</th><th rowspan="2">ವಾರ</th>${headClassCols}
+            <th colspan="3">ಒಟ್ಟು</th>
+          </tr>
+          <tr>
+            ${subHeadCols}
+            <th>ಮೊಟ್ಟೆ</th><th>ಬಾಳೆ</th><th>ಮಕ್ಕಳು</th>
+          </tr>
+        </thead>
+        <tbody>${rows || '<tr><td colspan="' + (2 + ATT_CLASSES.length*2 + 3) + '" style="color:var(--muted);">ಈ ತಿಂಗಳಲ್ಲಿ ದಿನಗಳಿಲ್ಲ</td></tr>'}</tbody>
+        <tfoot><tr>
+          <td colspan="2">ಒಟ್ಟು</td>${footCols}
+          <td id="grandEgg-${f.key}">${T.grandEgg}</td><td id="grandBanana-${f.key}">${T.grandBanana}</td><td id="grandAll-${f.key}">${T.grandEgg+T.grandBanana}</td>
+        </tr></tfoot>
+      </table></div>`;
+  };
+
+  wrap.innerHTML = `
+    <p style="color:var(--muted); font-size:13.5px; margin-top:0;">
+      ಪ್ರತಿದಿನ ಪ್ರತಿ ತರಗತಿಯಲ್ಲಿ ಮೊಟ್ಟೆ ತಿನ್ನುವ ಮತ್ತು ಬಾಳೆಹಣ್ಣು ತಿನ್ನುವ ಮಕ್ಕಳ ಸಂಖ್ಯೆಯನ್ನು ಪ್ರತ್ಯೇಕವಾಗಿ ಇಲ್ಲಿ ನಮೂದಿಸಿ.
+      ಎ.ಪಿ.ಎಫ್ ದಿನಗಳು ಮತ್ತು ಸರಕಾರದ ದಿನಗಳು ಬೇರೆ ಬೇರೆ ಪಟ್ಟಿಯಲ್ಲಿ ಬರುತ್ತವೆ. ಈ ಸಂಖ್ಯೆಗಳು ನೇರವಾಗಿ "ಕ್ರೋಢೀಕರಣ" ಟ್ಯಾಬ್‌ಗೆ ಸೇರುತ್ತವೆ.
+    </p>
+    <p class="no-print" style="margin:0 0 6px;"><button type="button" class="btn secondary" onclick="exportAttendanceExcel()">ತರಗತಿವಾರು ಹಾಜರಾತಿ ಎಕ್ಸೆಲ್ ಡೌನ್‌ಲೋಡ್</button> <button type="button" class="btn secondary" onclick="exportAttendancePdf()">ತರಗತಿವಾರು ಹಾಜರಾತಿ PDF ಡೌನ್‌ಲೋಡ್</button></p>
+    ${ATT_FUNDERS.map(section).join('')}`;
+}
+
+function updateAttendanceTotalsOnly(){
+  updateGrantsPanel();
+  state.days.forEach(d => {
+    if(!eggOn(d)) return;
+    const rec = state.attendance[d.date] || {};
+    let rowEgg = 0, rowBanana = 0;
+    ATT_CLASSES.forEach(c => {
+      const e = rec[c.key] || {egg:0, banana:0};
+      rowEgg += e.egg || 0; rowBanana += e.banana || 0;
+    });
+    const rEgg = $('rowEgg-' + d.date), rBanana = $('rowBanana-' + d.date), rAll = $('rowAll-' + d.date);
+    if(rEgg) rEgg.textContent = rowEgg;
+    if(rBanana) rBanana.textContent = rowBanana;
+    if(rAll) rAll.textContent = rowEgg + rowBanana;
+  });
+  ATT_FUNDERS.forEach(f => {
+    const T = attTotalsFor(f.key);
+    ATT_CLASSES.forEach(c => {
+      const cEgg = $('classEgg-' + f.key + '-' + c.key), cBanana = $('classBanana-' + f.key + '-' + c.key);
+      if(cEgg) cEgg.textContent = T.classTotals[c.key].egg;
+      if(cBanana) cBanana.textContent = T.classTotals[c.key].banana;
+    });
+    const gEgg = $('grandEgg-' + f.key), gBanana = $('grandBanana-' + f.key), gAll = $('grandAll-' + f.key);
+    if(gEgg) gEgg.textContent = T.grandEgg;
+    if(gBanana) gBanana.textContent = T.grandBanana;
+    if(gAll) gAll.textContent = T.grandEgg + T.grandBanana;
+  });
+}
+
+function calcGroupFunderTotals(groupKey, funder){
+  let egg=0, banana=0;
+  const classKeys = ATT_CLASSES.filter(c => c.group === groupKey).map(c => c.key);
+  state.days.filter(d => d.funder === funder && eggOn(d)).forEach(d => {
+    const rec = state.attendance[d.date] || {};
+    classKeys.forEach(ck => {
+      const e = rec[ck] || {egg:0, banana:0};
+      egg += e.egg || 0; banana += e.banana || 0;
+    });
+  });
+  const eggCost = egg * state.eggPrice;
+  const bananaCost = banana * state.bananaPrice;
+  return {egg, banana, eggCost, bananaCost, total: eggCost + bananaCost};
+}
+
+function funderTable(funder, title, tagClass){
+  let sumEgg=0,sumBanana=0,sumEggCost=0,sumBananaCost=0,sumTotal=0;
+  const rows = GROUPS.map(g => {
+    const t = calcGroupFunderTotals(g.key, funder);
+    sumEgg+=t.egg; sumBanana+=t.banana; sumEggCost+=t.eggCost; sumBananaCost+=t.bananaCost; sumTotal+=t.total;
+    return `<tr>
+      <td class="wd" style="text-align:left;">${g.label}</td>
+      <td>${t.egg}</td><td>${t.banana}</td><td>${t.egg+t.banana}</td>
+      <td>${money(t.eggCost)}</td><td>${money(t.bananaCost)}</td><td>${money(t.total)}</td>
+    </tr>`;
+  }).join('');
+  return `
+  <div class="summary-block">
+    <h3><span class="tag ${tagClass}">${title}</span></h3>
+    <div class="table-wrap"><table>
+      <thead><tr>
+        <th style="text-align:left;">ತರಗತಿ ವಿಭಾಗ</th><th>ಮೊಟ್ಟೆ (ಮಕ್ಕಳು)</th><th>ಬಾಳೆಹಣ್ಣು (ಮಕ್ಕಳು)</th>
+        <th>ಒಟ್ಟು ಮಕ್ಕಳು</th><th>ಮೊಟ್ಟೆ ವೆಚ್ಚ</th><th>ಬಾಳೆ ವೆಚ್ಚ</th><th>ಒಟ್ಟು ವೆಚ್ಚ</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+      <tfoot><tr>
+        <td style="text-align:left;">ಒಟ್ಟು (${title})</td>
+        <td>${sumEgg}</td><td>${sumBanana}</td><td>${sumEgg+sumBanana}</td>
+        <td>${money(sumEggCost)}</td><td>${money(sumBananaCost)}</td><td>${money(sumTotal)}</td>
+      </tr></tfoot>
+    </table></div>
+  </div>`;
+}
+
+function renderSummary(){
+  const wrap = $('panel-summary');
+  if(!state.days.length){
+    wrap.innerHTML = '<p style="color:var(--muted);padding:10px 0;">ಮೊದಲು ತಿಂಗಳ ಪಟ್ಟಿ ತಯಾರಿಸಿ.</p>';
+    return;
+  }
+  const govtHtml = funderTable('govt', 'ಸರ್ಕಾರದ ಲೆಕ್ಕ (ಸೋಮ, ಮಂಗಳ)', 'govt');
+  const apfHtml = funderTable('apf', 'ಎ.ಪಿ.ಎಫ್ ಲೆಕ್ಕ (ಬುಧ, ಗುರು, ಶುಕ್ರ, ಶನಿ)', 'apf');
+
+  let gEgg=0,gBanana=0,gEggCost=0,gBananaCost=0,gTotal=0;
+  const grandRows = GROUPS.map(g => {
+    const gv = calcGroupFunderTotals(g.key, 'govt');
+    const ap = calcGroupFunderTotals(g.key, 'apf');
+    const egg = gv.egg+ap.egg, banana = gv.banana+ap.banana;
+    const eggCost = gv.eggCost+ap.eggCost, bananaCost = gv.bananaCost+ap.bananaCost;
+    const total = eggCost+bananaCost;
+    gEgg+=egg; gBanana+=banana; gEggCost+=eggCost; gBananaCost+=bananaCost; gTotal+=total;
+    return `<tr>
+      <td class="wd" style="text-align:left;">${g.label}</td>
+      <td>${egg}</td><td>${banana}</td><td>${egg+banana}</td>
+      <td>${money(eggCost)}</td><td>${money(bananaCost)}</td><td>${money(total)}</td>
+    </tr>`;
+  }).join('');
+
+  const grandHtml = `
+  <div class="summary-block">
+    <h3>ಒಟ್ಟು ಮಾಸಿಕ ಕ್ರೋಢೀಕರಣ (ಸರ್ಕಾರ + ಎ.ಪಿ.ಎಫ್)</h3>
+    <div class="table-wrap"><table>
+      <thead><tr>
+        <th style="text-align:left;">ತರಗತಿ ವಿಭಾಗ</th><th>ಮೊಟ್ಟೆ (ಮಕ್ಕಳು)</th><th>ಬಾಳೆಹಣ್ಣು (ಮಕ್ಕಳು)</th>
+        <th>ಒಟ್ಟು ಮಕ್ಕಳು</th><th>ಮೊಟ್ಟೆ ವೆಚ್ಚ</th><th>ಬಾಳೆ ವೆಚ್ಚ</th><th>ಒಟ್ಟು ವೆಚ್ಚ</th>
+      </tr></thead>
+      <tbody>${grandRows}</tbody>
+      <tfoot><tr class="grand">
+        <td style="text-align:left;">ಶಾಲೆಯ ಒಟ್ಟು ಮೊತ್ತ</td>
+        <td>${gEgg}</td><td>${gBanana}</td><td>${gEgg+gBanana}</td>
+        <td>${money(gEggCost)}</td><td>${money(gBananaCost)}</td><td>${money(gTotal)}</td>
+      </tr></tfoot>
+    </table></div>
+  </div>`;
+
+  wrap.innerHTML = govtHtml + apfHtml + grandHtml;
+}
+
+
+/* ================= ಯು.ಸಿ ಅನುದಾನ: ಪ್ರಾರಂಭಿಕ ಶಿಲ್ಕು → ಜಮೆ → ಖರ್ಚು → ಉಳಿಕೆ =================
+   ಒಂದು ತಿಂಗಳ ಉಳಿಕೆ ಮುಂದಿನ ತಿಂಗಳ ಪ್ರಾರಂಭಿಕ ಶಿಲ್ಕು ಆಗುತ್ತದೆ (ಹಿಂದಿನ ತಿಂಗಳ ಡೇಟಾ ಸೇವ್ ಆಗಿದ್ದರೆ). */
+function prevMonthKey(month){
+  const [y,m] = month.split('-').map(Number);
+  return m === 1 ? (y-1)+'-12' : y+'-'+String(m-1).padStart(2,'0');
+}
+function ucMonthData(month){
+  if(month && month === state.currentMonth){
+    return {eggPrice:state.eggPrice, bananaPrice:state.bananaPrice, cylRate:state.cylRate, days:state.days, attendance:state.attendance, grants:state.grants};
+  }
+  return loadMonthData(month);
+}
+function ucCompute(month, funder, depth){
+  depth = depth || 0;
+  const data = month ? ucMonthData(month) : null;
+  const out = {opening:0, openingAuto:true, received:0, otherIn:0, otherOut:0, food:0, cyl:0, spent:0, remaining:0, hasData:!!data};
+  if(!data) return out;
+  const g = normGrants(data.grants)[funder];
+  const eggR = Math.round((data.eggPrice != null ? data.eggPrice : 5.5)*100)/100;
+  const banR = data.bananaPrice != null ? data.bananaPrice : 6;
+  const cylR = data.cylRate != null ? data.cylRate : 0.5;
+  let sE = 0, sG = 0;
+  (data.days || []).forEach(d => {
+    const on = !d.holiday && (d.meals ? !!d.meals.poorak : true);
+    if(!on || d.funder !== funder) return;
+    const rec = (data.attendance || {})[d.date] || {};
+    ATT_CLASSES.forEach(c => { const v = rec[c.key] || {}; sE += v.egg || 0; sG += v.banana || 0; });
+  });
+  out.food = Math.round((sE*eggR + sG*banR)*100)/100;
+  out.cyl = Math.round(sE*cylR*100)/100;
+  out.received = Number(g.received) || 0;
+  out.otherIn = Number(g.otherIn) || 0;
+  out.otherOut = Number(g.otherOut) || 0;
+  if(g.opening != null && g.opening !== ''){ out.opening = Number(g.opening) || 0; out.openingAuto = false; }
+  else if(depth < 36){
+    const pm = prevMonthKey(month);
+    if(ucMonthData(pm)) out.opening = ucCompute(pm, funder, depth+1).remaining;
+  }
+  out.spent = Math.round((out.food + out.cyl + (funder === 'govt' ? out.otherOut : 0))*100)/100;
+  out.remaining = Math.round((out.opening + out.received + (funder === 'govt' ? out.otherIn : 0) - out.spent)*100)/100;
+  return out;
+}
+
+// ತಿಂಗಳ ಕೊನೆಯ ಎಂಟ್ರಿ ದಿನಾಂಕ (ದಿನಾಂಕ-ತಿಂಗಳು-ವರ್ಷ). kind: 'att' = ಹಾಜರಾತಿ ತುಂಬಿದ ಕೊನೆಯ ದಿನ, 'bisi' / 'ksheera' = ಆ ಆಹಾರ ಟಿಕ್ ಇರುವ ಕೊನೆಯ ದಿನ
+function entryDateText(kind){
+  let last = '';
+  if(kind === 'att'){
+    state.days.forEach(d => {
+      if(!eggOn(d)) return;
+      const rec = state.attendance[d.date] || {};
+      if(ATT_CLASSES.some(c => rec[c.key] && ((rec[c.key].egg || 0) + (rec[c.key].banana || 0)) > 0)) last = d.date;
+    });
+    if(!last) state.days.forEach(d => { if(eggOn(d)) last = d.date; });
+  } else {
+    state.days.forEach(d => { if(!d.holiday && d.meals && d.meals[kind]) last = d.date; });
+  }
+  return last ? fmtDate(last) : '';
+}
+
+/* ================= "ಅನುದಾನ (ಯು.ಸಿ)" ಟ್ಯಾಬ್ ================= */
+function renderGrantsPanel(){
+  const wrap = $('panel-grants');
+  if(!wrap) return;
+  if(!state.days.length || !state.currentMonth){
+    wrap.innerHTML = '<p style="color:var(--muted);padding:10px 0;">ಮೊದಲು ತಿಂಗಳ ಪಟ್ಟಿ ತಯಾರಿಸಿ.</p>';
+    return;
+  }
+  const inp = (f, key, ph) => {
+    const v = state.grants[f][key];
+    return `<input type="number" step="0.01" class="num-input" style="width:130px;" value="${v == null ? '' : v}" placeholder="${ph || '0'}"
+      oninput="setGrant('${f}','${key}',this.value)">`;
+  };
+  const row = (label, cell) => `<tr><td style="text-align:left;">${label}</td><td>${cell}</td></tr>`;
+  const calc = (id) => `<b id="${id}">0</b>`;
+  wrap.innerHTML = `
+    <div class="no-print">
+    <p style="color:var(--muted); font-size:13.5px; margin-top:0;">
+      ಈ ತಿಂಗಳ ಯು.ಸಿ (ಉಪಯೋಗಿತಾ ಪತ್ರ) ಗಾಗಿ ಜಮೆಯಾದ ಅನುದಾನ ಇಲ್ಲಿ ಹಾಕಿ. <b>ಹಿಂದಿನ ತಿಂಗಳ ಉಳಿಕೆ ಮೊತ್ತ ಈ ತಿಂಗಳ ಪ್ರಾರಂಭಿಕ ಶಿಲ್ಕು ಆಗಿ ತಾನಾಗಿ ಬರುತ್ತದೆ</b>
+      (ಹಿಂದಿನ ತಿಂಗಳ ಡೇಟಾ ಇದೇ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಇದ್ದರೆ). ಮೊದಲ ತಿಂಗಳಿಗೆ ಅಥವಾ ತಿದ್ದಲು ಬೇಕಾದರೆ ಪ್ರಾರಂಭಿಕ ಶಿಲ್ಕನ್ನು ಕೈಯಾರೆ ಹಾಕಬಹುದು.
+    </p>
+    <div class="table-wrap"><table style="max-width:560px;">
+      <thead><tr><th colspan="2">ಎ.ಪಿ.ಎಫ್ (ಅಜೀಂ ಪ್ರೇಮ್‌ಜಿ ಫೌಂಡೇಶನ್)</th></tr></thead>
+      <tbody>
+        ${row('ಪ್ರಾರಂಭಿಕ ಶಿಲ್ಕು <small id="g-apf-openNote"></small>', inp('apf','opening','ತಾನಾಗಿ'))}
+        ${row('ಈ ತಿಂಗಳಲ್ಲಿ ಜಮೆಯಾದ ಅನುದಾನ', inp('apf','received'))}
+        ${row('ಈ ತಿಂಗಳ ಖರ್ಚು (ಮೊಟ್ಟೆ/ಬಾಳೆ + ಸಿಲಿಂಡರ್)', calc('g-apf-spent'))}
+        ${row('<b>ಈ ತಿಂಗಳ ಉಳಿಕೆ → ಮುಂದಿನ ತಿಂಗಳ ಪ್ರಾರಂಭಿಕ ಶಿಲ್ಕು</b>', calc('g-apf-rem'))}
+      </tbody></table></div>
+    <div class="table-wrap" style="margin-top:14px;"><table style="max-width:560px;">
+      <thead><tr><th colspan="2">ರಾಜ್ಯ ಸರಕಾರ</th></tr></thead>
+      <tbody>
+        ${row('ಪ್ರಾರಂಭಿಕ ಶಿಲ್ಕು <small id="g-govt-openNote"></small>', inp('govt','opening','ತಾನಾಗಿ'))}
+        ${row('ಬಿಡುಗಡೆಯಾದ ಅನುದಾನ', inp('govt','received'))}
+        ${row('ಬೇರೆ ಶಾಲೆಯಿಂದ ಸ್ವೀಕರಿಸಿದ ಚೆಕ್ ಮೊತ್ತ', inp('govt','otherIn'))}
+        ${row('ಈ ತಿಂಗಳ ಖರ್ಚು (ಮೊಟ್ಟೆ/ಬಾಳೆ + ಸಿಲಿಂಡರ್)', calc('g-govt-food'))}
+        ${row('ಬೇರೆ ಶಾಲೆಗೆ ಚೆಕ್ ವಿತರಿಸಿದ ಮೊತ್ತ', inp('govt','otherOut'))}
+        ${row('ಒಟ್ಟು ಖರ್ಚು', calc('g-govt-spent'))}
+        ${row('<b>ಈ ತಿಂಗಳ ಉಳಿಕೆ → ಮುಂದಿನ ತಿಂಗಳ ಪ್ರಾರಂಭಿಕ ಶಿಲ್ಕು</b>', calc('g-govt-rem'))}
+      </tbody></table></div>
+    </div>`;
+  updateGrantsPanel();
+}
+function updateGrantsPanel(){
+  if(!$('g-apf-rem')) return;
+  const set = (id, v) => { const e = $(id); if(e) e.textContent = v; };
+  const a = ucCompute(state.currentMonth, 'apf'), g = ucCompute(state.currentMonth, 'govt');
+  set('g-apf-spent', a.spent); set('g-apf-rem', a.remaining);
+  set('g-apf-openNote', a.openingAuto ? '(ತಾನಾಗಿ: ' + a.opening + ')' : '(ಕೈಯಾರೆ)');
+  set('g-govt-food', Math.round((g.food + g.cyl)*100)/100); set('g-govt-spent', g.spent); set('g-govt-rem', g.remaining);
+  set('g-govt-openNote', g.openingAuto ? '(ತಾನಾಗಿ: ' + g.opening + ')' : '(ಕೈಯಾರೆ)');
+}
+function setGrant(funder, key, value){
+  const t = String(value).trim();
+  state.grants[funder][key] = (t === '') ? (key === 'opening' ? null : 0) : (parseFloat(t) || 0);
+  saveState();
+  updateGrantsPanel();
+}
+
+function renderAll(){
+  normalizeDays();
+  renderDaysPanel();
+  renderAttendancePanel();
+  renderSummary();
+  renderGrantsPanel();
+}
+
+function showTab(key){
+  activeTab = key;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === key));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + key));
+}
+
+function buildTabsAndPanels(){
+  const tabDefs = [
+    {key:'days', label:'ದಿನಗಳ ಪಟ್ಟಿ / ರಜೆ'},
+    {key:'attendance', label:'ತರಗತಿವಾರು ಹಾಜರಾತಿ'},
+    {key:'summary', label:'ಕ್ರೋಢೀಕರಣ'},
+    {key:'grants', label:'ಅನುದಾನ (ಯು.ಸಿ)'}
+  ];
+  $('tabsBar').innerHTML = tabDefs.map((t,i) =>
+    `<button type="button" class="tab-btn${i===0?' active':''}" data-tab="${t.key}" onclick="showTab('${t.key}')">${t.label}</button>`
+  ).join('');
+  $('panelsWrap').innerHTML = tabDefs.map((t,i) =>
+    `<section class="tab-panel${i===0?' active':''}" id="panel-${t.key}"></section>`
+  ).join('');
+}
+
+$('generateBtn').addEventListener('click', generateMonth);
+$('eggPriceInput').addEventListener('input', (e) => { state.eggPrice = parseFloat(e.target.value) || 0; renderAll(); saveState(); });
+$('cylRateInput').addEventListener('input', (e) => { state.cylRate = parseFloat(e.target.value) || 0; saveState(); });
+$('bananaPriceInput').addEventListener('input', (e) => { state.bananaPrice = parseFloat(e.target.value) || 0; renderAll(); saveState(); });
+$('schoolNameInput').addEventListener('input', (e) => {
+  $('schoolTitle').textContent = e.target.value ? e.target.value + ' - ಮೊಟ್ಟೆ/ಬಾಳೆಹಣ್ಣು ಲೆಕ್ಕಪತ್ರ' : 'ಬೇಯಿಸಿದ ಮೊಟ್ಟೆ ಮತ್ತು ಬಾಳೆಹಣ್ಣಿನ ಮಾಸಿಕ ಲೆಕ್ಕಪತ್ರ';
+  saveState();
+});
+// ಮುಖ್ಯ ಶಿಕ್ಷಕರ ಹೆಸರು, ಮೊಬೈಲ್, ಡೈಸ್ ಕೋಡ್, ಕ್ಲಸ್ಟರ್ — ಒಮ್ಮೆ ಹಾಕಿದರೆ ಎಲ್ಲಾ ತಿಂಗಳು/ವರದಿಗಳಲ್ಲಿ ಬರುತ್ತದೆ
+['headNameInput','headMobileInput','diseInput','clusterInput','placeInput'].forEach(id => $(id).addEventListener('input', saveMeta));
+function schoolInfo(){
+  const v = (id) => ($(id).value || '').trim();
+  return {head:v('headNameInput'), mobile:v('headMobileInput'), dise:v('diseInput'), cluster:v('clusterInput'), place:v('placeInput')};
+}
+$('monthInput').addEventListener('change', (e) => {
+  // Persist whatever was in memory under the month that was open until now.
+  if(state.currentMonth){
+    saveMonthData(state.currentMonth);
+  }
+
+  const newMonth = e.target.value;
+  state.currentMonth = newMonth;
+
+  const saved = newMonth ? loadMonthData(newMonth) : null;
+  if(saved){
+    // This month was worked on before — bring its data back exactly as saved.
+    state.eggPrice = saved.eggPrice != null ? saved.eggPrice : state.eggPrice;
+    state.bananaPrice = saved.bananaPrice != null ? saved.bananaPrice : state.bananaPrice;
+    state.cylRate = saved.cylRate != null ? saved.cylRate : state.cylRate;
+    state.days = saved.days || [];
+    state.attendance = saved.attendance || {};
+    state.grants = normGrants(saved.grants);
+  } else {
+    // Brand new month — start with an empty list; keep current prices as defaults.
+    state.days = [];
+    state.attendance = {};
+    state.grants = defaultGrants();
+  }
+  $('eggPriceInput').value = state.eggPrice;
+  $('bananaPriceInput').value = state.bananaPrice;
+    $('cylRateInput').value = state.cylRate;
+  renderAll();
+  saveMeta();
+});
+function exportAllData(){
+  // Make sure whatever is currently in memory is saved before exporting.
+  if(state.currentMonth){
+    saveMonthData(state.currentMonth);
+  }
+  saveMeta();
+
+  let meta = {};
+  try{
+    const rawMeta = localStorage.getItem(META_KEY);
+    meta = rawMeta ? JSON.parse(rawMeta) : {};
+  }catch(e){ /* ignore */ }
+
+  const months = getSavedMonths();
+  const monthsData = {};
+  months.forEach(m => {
+    const d = loadMonthData(m);
+    if(d) monthsData[m] = d;
+  });
+
+  const exportPayload = {
+    app: 'eggBananaLedger',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    meta,
+    months: monthsData
+  };
+
+  const blob = new Blob([JSON.stringify(exportPayload, null, 2)], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const namePart = (meta.schoolName || 'egg-banana-ledger').trim().replace(/[^\w\u0C80-\u0CFF-]+/g, '_');
+  const stamp = new Date().toISOString().slice(0,10);
+  a.href = url;
+  a.download = `${namePart}_backup_${stamp}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+/* ================= Excel (.xlsx) ಡೌನ್‌ಲೋಡ್ =================
+   ಯಾವುದೇ ಬಾಹ್ಯ ಲೈಬ್ರರಿ ಬೇಕಿಲ್ಲ — ಇಂಟರ್ನೆಟ್ ಇಲ್ಲದೆಯೂ ಕೆಲಸ ಮಾಡುತ್ತದೆ.
+   ಪ್ರಸ್ತುತ ತೆರೆದಿರುವ ತಿಂಗಳ 3 ಟ್ಯಾಬ್‌ಗಳನ್ನು (ದಿನಗಳ ಪಟ್ಟಿ, ಹಾಜರಾತಿ, ಕ್ರೋಢೀಕರಣ)
+   3 ಶೀಟ್‌ಗಳಾಗಿ ಒಂದು .xlsx ಫೈಲ್‌ನಲ್ಲಿ ಉಳಿಸುತ್ತದೆ. */
+
+// cellXfs ಸ್ಟೈಲ್ ಸೂಚ್ಯಂಕಗಳು (styles.xml ನೊಂದಿಗೆ ಹೊಂದಿಕೆಯಾಗಬೇಕು)
+const XS = {DEF:0, HEAD:1, CEN:2, LEFT:3, TOT:4, HOL:5, TITLE:6, MONEY:7, MONEYTOT:8, TOTL:9, SECT:10, NOTE:11, INPUT:12, RHEAD:13, RCELL:14, RMONEY:15, RTOT:16, RTOTMONEY:17, RBOLD:18, AMT:19, AMTTOT:20, AMTIN:21};
+
+// ಗೂಗಲ್ ಫಾರ್ಮ್‌ನಿಂದ ಕೊನೆಯ ಬಾರಿ ಬಂದ ದಾಖಲಾತಿ: ತಿಂಗಳ ಎಲ್ಲಾ ದಿನಗಳಲ್ಲಿ (ಯಾವ ಸಂಸ್ಥೆಯದಾದರೂ) ಕೊನೆಯ ದಿನಾಂಕದ ಸಂಖ್ಯೆ
+function lastEnrolled(key){
+  let v = null;
+  state.days.forEach(d => { const x = (state.attendance[d.date] || {})[key]; if(x && x.enrolled != null) v = x.enrolled; });
+  return v;
+}
+function r2n(n){ return Math.round(n*100)/100; }
+function xlEsc(s){
+  return String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'')
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function xlCol(i){ let s=''; i++; while(i>0){ const m=(i-1)%26; s=String.fromCharCode(65+m)+s; i=Math.floor((i-1)/26); } return s; }
+function xlRef(r,c){ return xlCol(c)+(r+1); }
+function xlRange(r1,c1,r2,c2){ return xlRef(r1,c1)+':'+xlRef(r2,c2); }
+function xc(v,s){ return {v:v, s:(s==null?0:s)}; }
+// ಫಾರ್ಮುಲಾ ಸೆಲ್: f = ಫಾರ್ಮುಲಾ (= ಇಲ್ಲದೆ), v = ಲೆಕ್ಕ ಹಾಕಿದ ಮೌಲ್ಯ (ಎಕ್ಸೆಲ್ ತೆರೆಯುವ ಮುನ್ನ ತೋರಿಸಲು)
+function xfm(f,v,s){ return {f:f, v:v, s:(s==null?0:s)}; }
+
+function xlSheetXml(rows, opts){
+  opts = opts || {};
+  let x = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">';
+  if(opts.landscape || opts.a4){ x += '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>'; }
+  if(opts.freeze){
+    const fx = opts.freeze.x || 0, fy = opts.freeze.y || 0;
+    const tl = xlRef(fy, fx);
+    const pane = fx && fy ? 'bottomRight' : (fy ? 'bottomLeft' : 'topRight');
+    x += '<sheetViews><sheetView workbookViewId="0"><pane' +
+      (fx ? ' xSplit="'+fx+'"' : '') + (fy ? ' ySplit="'+fy+'"' : '') +
+      ' topLeftCell="'+tl+'" activePane="'+pane+'" state="frozen"/></sheetView></sheetViews>';
+  }
+  if(opts.widths){
+    x += '<cols>' + opts.widths.map((w,i) => '<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join('') + '</cols>';
+  }
+  x += '<sheetData>';
+  rows.forEach((row, r) => {
+    if(!row){ return; }
+    const ht = opts.rowHeights && opts.rowHeights[r];
+    x += '<row r="'+(r+1)+'"' + (ht ? ' ht="'+ht+'" customHeight="1"' : '') + '>';
+    row.forEach((cell, c) => {
+      if(cell == null) return;
+      const ref = xlRef(r, c), s = cell.s || 0;
+      const v = cell.v;
+      if(cell.f){
+        const isStr = typeof v === 'string';
+        x += '<c r="'+ref+'" s="'+s+'"' + (isStr ? ' t="str"' : '') + '><f>'+xlEsc(cell.f)+'</f>' +
+             (isStr ? '<v>'+xlEsc(v)+'</v>' : (typeof v === 'number' && isFinite(v) ? '<v>'+v+'</v>' : '')) + '</c>';
+        return;
+      }
+      if(v === null || v === undefined || v === ''){
+        x += '<c r="'+ref+'" s="'+s+'"/>';
+      } else if(typeof v === 'number' && isFinite(v)){
+        x += '<c r="'+ref+'" s="'+s+'"><v>'+v+'</v></c>';
+      } else {
+        x += '<c r="'+ref+'" s="'+s+'" t="inlineStr"><is><t xml:space="preserve">'+xlEsc(v)+'</t></is></c>';
+      }
+    });
+    x += '</row>';
+  });
+  x += '</sheetData>';
+  if(opts.merges && opts.merges.length){
+    x += '<mergeCells count="'+opts.merges.length+'">' + opts.merges.map(m => '<mergeCell ref="'+m+'"/>').join('') + '</mergeCells>';
+  }
+  if(opts.landscape){
+    x += '<pageMargins left="0.9" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>' +
+         '<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="1"/>';
+  }
+  if(opts.a4){   // A4 ಕಾಗದ; ಅಗಲ 1 ಪುಟಕ್ಕೆ ಹೊಂದುತ್ತದೆ, ಉದ್ದ ಹೆಚ್ಚಿದ್ದರೆ ಮುಂದಿನ ಪುಟಕ್ಕೆ ಹೋಗುತ್ತದೆ
+    x += '<printOptions horizontalCentered="1"/>' +
+         '<pageMargins left="0.9" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>' +
+         '<pageSetup paperSize="9" orientation="' + opts.a4 + '" fitToWidth="1" fitToHeight="' + (opts.onePage ? 1 : 0) + '"/>';
+  }
+  x += '</worksheet>';
+  return x;
+}
+
+function xlStylesXml(){
+  const bd = '<border><left style="thin"><color rgb="FFBFB8A3"/></left><right style="thin"><color rgb="FFBFB8A3"/></right>' +
+             '<top style="thin"><color rgb="FFBFB8A3"/></top><bottom style="thin"><color rgb="FFBFB8A3"/></bottom><diagonal/></border>';
+  const xf = (numFmt, font, fill, border, align) =>
+    '<xf numFmtId="'+numFmt+'" fontId="'+font+'" fillId="'+fill+'" borderId="'+border+'" xfId="0"' +
+    (numFmt ? ' applyNumberFormat="1"' : '') + (font ? ' applyFont="1"' : '') + (fill ? ' applyFill="1"' : '') +
+    (border ? ' applyBorder="1"' : '') + ' applyAlignment="1"><alignment ' + align + '/></xf>';
+  const C = 'horizontal="center" vertical="center"';
+  const L = 'horizontal="left" vertical="center"';
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+  '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+  '<numFmts count="1"><numFmt numFmtId="164" formatCode="&quot;₹&quot;#,##0.00"/></numFmts>' +
+  '<fonts count="7">' +
+    '<font><b/><sz val="11"/><color rgb="FF000000"/><name val="Calibri"/></font>' +                // 0 normal (ದಪ್ಪ, ಕಪ್ಪು)
+    '<font><b/><sz val="11"/><color rgb="FF000000"/><name val="Calibri"/></font>' +                // 1 bold
+    '<font><b/><sz val="14"/><color rgb="FF1F423A"/><name val="Calibri"/></font>' +                   // 2 title
+    '<font><b/><sz val="12"/><color rgb="FF1F423A"/><name val="Calibri"/></font>' +                   // 3 section
+    '<font><sz val="11"/><color rgb="FFB23A2E"/><name val="Calibri"/></font>' +                       // 4 holiday
+    '<font><i/><sz val="10"/><color rgb="FF8A8171"/><name val="Calibri"/></font>' +                   // 5 note
+    '<font><b/><sz val="12"/><color rgb="FF000000"/><name val="Calibri"/></font>' +                // 6 report head
+  '</fonts>' +
+  '<fills count="6">' +
+    '<fill><patternFill patternType="none"/></fill>' +
+    '<fill><patternFill patternType="gray125"/></fill>' +
+    '<fill><patternFill patternType="solid"><fgColor rgb="FFDCE9E4"/><bgColor indexed="64"/></patternFill></fill>' +
+    '<fill><patternFill patternType="solid"><fgColor rgb="FFF2EFE3"/><bgColor indexed="64"/></patternFill></fill>' +
+    '<fill><patternFill patternType="solid"><fgColor rgb="FFF6DAD6"/><bgColor indexed="64"/></patternFill></fill>' +
+    '<fill><patternFill patternType="solid"><fgColor rgb="FFFFF2CC"/><bgColor indexed="64"/></patternFill></fill>' +
+  '</fills>' +
+  '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>' + bd + '</borders>' +
+  '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+  '<cellXfs count="22">' +
+    xf(0,0,0,0,L) +                                                           // 0 DEF
+    xf(0,1,2,1,C+' wrapText="1"') +                                           // 1 HEAD
+    xf(0,0,0,1,C) +                                                           // 2 CEN
+    xf(0,0,0,1,L) +                                                           // 3 LEFT
+    xf(0,1,3,1,C) +                                                           // 4 TOT
+    xf(0,4,4,1,C) +                                                           // 5 HOL
+    xf(0,2,0,0,L) +                                                           // 6 TITLE
+    xf(164,0,0,1,C) +                                                         // 7 MONEY
+    xf(164,1,3,1,C) +                                                         // 8 MONEYTOT
+    xf(0,1,3,1,L) +                                                           // 9 TOTL
+    xf(0,3,0,0,L) +                                                           // 10 SECT
+    xf(0,5,0,0,L) +                                                           // 11 NOTE
+    xf(164,1,5,1,C) +                                                         // 12 INPUT (ಬೆಲೆ ಬದಲಿಸುವ ಸೆಲ್)
+    xf(0,6,0,1,C+' wrapText="1"') +                                           // 13 RHEAD  (ವರದಿ ಶಿರೋನಾಮೆ)
+    xf(0,0,0,1,C) +                                                           // 14 RCELL
+    xf(2,0,0,1,C) +                                                           // 15 RMONEY (0.00)
+    xf(0,6,0,1,C) +                                                           // 16 RTOT
+    xf(2,6,0,1,C) +                                                           // 17 RTOTMONEY
+    xf(0,6,0,0,L) +                                                           // 18 RBOLD (ಅಂಚಿಲ್ಲದ ದಪ್ಪ ಅಕ್ಷರ)
+    xf(0,0,0,1,C) +                                                           // 19 AMT (ಚಿಹ್ನೆ/.00 ಇಲ್ಲದ ಮೊತ್ತ)
+    xf(0,1,3,1,C) +                                                           // 20 AMTTOT
+    xf(0,1,5,1,C) +                                                           // 21 AMTIN (ದರ ಬದಲಿಸುವ ಸೆಲ್)
+  '</cellXfs>' +
+  '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>' +
+  '</styleSheet>';
+}
+
+let _crcTable = null;
+function xlCrc32(bytes){
+  if(!_crcTable){
+    _crcTable = new Uint32Array(256);
+    for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c = (c&1) ? (0xEDB88320 ^ (c>>>1)) : (c>>>1); _crcTable[n]=c>>>0; }
+  }
+  let crc = 0xFFFFFFFF;
+  for(let i=0;i<bytes.length;i++) crc = _crcTable[(crc ^ bytes[i]) & 0xFF] ^ (crc>>>8);
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+
+// ಸಂಕುಚನವಿಲ್ಲದ (STORE) ZIP — .xlsx ಗೆ ಇದು ಸಾಕು.
+function xlZip(files){
+  const enc = new TextEncoder();
+  const now = new Date();
+  const dosTime = (now.getHours()<<11) | (now.getMinutes()<<5) | (now.getSeconds()>>1);
+  const dosDate = ((now.getFullYear()-1980)<<9) | ((now.getMonth()+1)<<5) | now.getDate();
+  const parts = [], central = [];
+  let offset = 0;
+  files.forEach(f => {
+    const name = enc.encode(f.name);
+    const data = enc.encode(f.text);
+    const crc = xlCrc32(data);
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true); lh.setUint16(4,20,true); lh.setUint16(6,0x0800,true); lh.setUint16(8,0,true);
+    lh.setUint16(10,dosTime,true); lh.setUint16(12,dosDate,true); lh.setUint32(14,crc,true);
+    lh.setUint32(18,data.length,true); lh.setUint32(22,data.length,true);
+    lh.setUint16(26,name.length,true); lh.setUint16(28,0,true);
+    parts.push(new Uint8Array(lh.buffer), name, data);
+
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0,0x02014b50,true); ch.setUint16(4,20,true); ch.setUint16(6,20,true); ch.setUint16(8,0x0800,true);
+    ch.setUint16(10,0,true); ch.setUint16(12,dosTime,true); ch.setUint16(14,dosDate,true); ch.setUint32(16,crc,true);
+    ch.setUint32(20,data.length,true); ch.setUint32(24,data.length,true); ch.setUint16(28,name.length,true);
+    ch.setUint32(42,offset,true);
+    central.push(new Uint8Array(ch.buffer), name);
+    offset += 30 + name.length + data.length;
+  });
+  let cdSize = 0; central.forEach(p => cdSize += p.length);
+  const eocd = new DataView(new ArrayBuffer(22));
+  eocd.setUint32(0,0x06054b50,true); eocd.setUint16(8,files.length,true); eocd.setUint16(10,files.length,true);
+  eocd.setUint32(12,cdSize,true); eocd.setUint32(16,offset,true);
+  return new Blob([...parts, ...central, new Uint8Array(eocd.buffer)],
+    {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+
+function xlWorkbookBlob(sheets){ // sheets: [{name, xml}]
+  const safe = (n,i) => (String(n).replace(/[\\\/?*\[\]:]/g,' ').trim().slice(0,31)) || ('Sheet'+(i+1));
+  const files = [];
+  files.push({name:'[Content_Types].xml', text:
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+    '<Default Extension="xml" ContentType="application/xml"/>' +
+    '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+    '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+    sheets.map((s,i) => '<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('') +
+    '</Types>'});
+  files.push({name:'_rels/.rels', text:
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
+    '</Relationships>'});
+  files.push({name:'xl/workbook.xml', text:
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+    '<sheets>' + sheets.map((s,i) => '<sheet name="'+xlEsc(safe(s.name,i))+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('') + '</sheets>' +
+    (sheets.some(s => s.printArea) ? '<definedNames>' + sheets.map((s,i) => s.printArea ?
+      '<definedName name="_xlnm.Print_Area" localSheetId="'+i+'">\'' + xlEsc(safe(s.name,i)) + '\'!' + s.printArea + '</definedName>' : '').join('') + '</definedNames>' : '') +
+    '<calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>'});
+  files.push({name:'xl/_rels/workbook.xml.rels', text:
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    sheets.map((s,i) => '<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('') +
+    '<Relationship Id="rId'+(sheets.length+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+    '</Relationships>'});
+  files.push({name:'xl/styles.xml', text: xlStylesXml()});
+  sheets.forEach((s,i) => files.push({name:'xl/worksheets/sheet'+(i+1)+'.xml', text:s.xml}));
+  return xlZip(files);
+}
+
+function exportExcel(){
+  if(!state.days.length){ alert('ಮೊದಲು ತಿಂಗಳ ಪಟ್ಟಿ ತಯಾರಿಸಿ.'); return; }
+  if(state.currentMonth){ saveMonthData(state.currentMonth); }
+
+  const school = ($('schoolNameInput').value || '').trim();
+  const monthVal = state.currentMonth || $('monthInput').value || '';
+  const monthLabel = monthVal ? monthVal.split('-').reverse().join('-') : '';
+  const title = (school ? school + ' - ' : '') + 'ಮೊಟ್ಟೆ/ಬಾಳೆಹಣ್ಣು ಲೆಕ್ಕಪತ್ರ' + (monthLabel ? ' — ' + monthLabel : '');
+  const r2 = (n) => Math.round(n*100)/100;
+  const SH_ATT = 'ಹಾಜರಾತಿ';
+  const nDays = state.days.length;
+
+  /* ---------- ಶೀಟ್ 1: ದಿನಗಳ ಪಟ್ಟಿ ---------- */
+  const s1 = [[xc(title, XS.TITLE)], null, [xc('ದಿನಾಂಕ',XS.HEAD), xc('ವಾರ',XS.HEAD), xc('ಅನುದಾನ ಸಂಸ್ಥೆ',XS.HEAD), xc('ರಜೆಯೇ?',XS.HEAD), xc('ಬಿಸಿಯೂಟ',XS.HEAD), xc('ಕ್ಷೀರಭಾಗ್ಯ',XS.HEAD), xc('ಪೂರಕ ಆಹಾರ',XS.HEAD)]];
+  let holidayCount = 0;
+  state.days.forEach(d => {
+    const st = d.holiday ? XS.HOL : XS.CEN;
+    if(d.holiday) holidayCount++;
+    const mm = d.meals || {};
+    s1.push([xc(fmtDate(d.date),st), xc(d.weekdayName,st), xc(FUNDER_LABEL[d.funder],st), xc(d.holiday ? 'ರಜೆ' : '',st), xc(mm.bisi ? '✔' : '',st), xc(mm.ksheera ? '✔' : '',st), xc(mm.poorak ? '✔' : '',st)]);
+  });
+  const d1first = 4, d1last = 3 + nDays;                 // ಎಕ್ಸೆಲ್ ಸಾಲು ಸಂಖ್ಯೆ (1 ರಿಂದ)
+  s1.push(null);
+  const rTot = s1.length + 1;                            // "ಒಟ್ಟು ದಿನಗಳು" ಸಾಲಿನ ಎಕ್ಸೆಲ್ ಸಂಖ್ಯೆ
+  s1.push([xc('ಒಟ್ಟು ದಿನಗಳು',XS.TOTL), xfm('COUNTA(A'+d1first+':A'+d1last+')', nDays, XS.TOT)]);
+  s1.push([xc('ರಜೆ ದಿನಗಳು',XS.TOTL),   xfm('COUNTIF(D'+d1first+':D'+d1last+',"ರಜೆ")', holidayCount, XS.TOT)]);
+  s1.push([xc('ಕೆಲಸದ ದಿನಗಳು',XS.TOTL), xfm('B'+rTot+'-B'+(rTot+1), nDays-holidayCount, XS.TOT)]);
+  const sheet1 = xlSheetXml(s1, {widths:[18,14,18,12,13,13,14], merges:[xlRange(0,0,0,6)], freeze:{y:3}, a4:'portrait'});
+
+  /* ---------- ಶೀಟ್ 2: ತರಗತಿವಾರು ಹಾಜರಾತಿ ---------- */
+  // ಕಾಲಮ್‌ಗಳು: A ದಿನಾಂಕ, B ವಾರ, C ಅನುದಾನ, ನಂತರ ಪ್ರತಿ ತರಗತಿಗೆ 2 (ಮೊಟ್ಟೆ, ಬಾಳೆ), ಕೊನೆಯಲ್ಲಿ 3 ಒಟ್ಟು
+  const FIRST = 3, nCls = ATT_CLASSES.length;
+  const eggCol = (i) => FIRST + i*2, banCol = (i) => FIRST + i*2 + 1;
+  const totEggC = FIRST + nCls*2, totBanC = totEggC + 1, totAllC = totEggC + 2;
+  const nCols = totAllC + 1;
+  const a1 = 5, a2 = 4 + nDays;                          // ದತ್ತಾಂಶ ಸಾಲುಗಳ ಎಕ್ಸೆಲ್ ವ್ಯಾಪ್ತಿ
+  const footRow = a2 + 1;
+
+  const h1 = [xc('ದಿನಾಂಕ',XS.HEAD), xc('ವಾರ',XS.HEAD), xc('ಅನುದಾನ',XS.HEAD)];
+  const h2 = [xc(null,XS.HEAD), xc(null,XS.HEAD), xc(null,XS.HEAD)];
+  const merges2 = [xlRange(0,0,0,nCols-1), xlRange(2,0,3,0), xlRange(2,1,3,1), xlRange(2,2,3,2)];
+  ATT_CLASSES.forEach((c,i) => {
+    h1.push(xc(c.label,XS.HEAD), xc(null,XS.HEAD));
+    h2.push(xc('ಮೊಟ್ಟೆ',XS.HEAD), xc('ಬಾಳೆ',XS.HEAD));
+    merges2.push(xlRange(2, eggCol(i), 2, banCol(i)));
+  });
+  h1.push(xc('ಒಟ್ಟು',XS.HEAD), xc(null,XS.HEAD), xc(null,XS.HEAD));
+  h2.push(xc('ಮೊಟ್ಟೆ',XS.HEAD), xc('ಬಾಳೆ',XS.HEAD), xc('ಮಕ್ಕಳು',XS.HEAD));
+  merges2.push(xlRange(2, totEggC, 2, totAllC));
+
+  const s2 = [[xc(title, XS.TITLE)], null, h1, h2];
+  const classTotals = {}; ATT_CLASSES.forEach(c => classTotals[c.key] = {egg:0, banana:0});
+  let gEgg = 0, gBanana = 0;
+  state.days.forEach((d, idx) => {
+    const R = a1 + idx;                                  // ಈ ಸಾಲಿನ ಎಕ್ಸೆಲ್ ಸಂಖ್ಯೆ
+    const rec = state.attendance[d.date] || {};
+    const off = !eggOn(d);
+    const st = d.holiday ? XS.HOL : XS.CEN;
+    const row = [xc(fmtDate(d.date),st), xc(d.weekdayName,st), xc(FUNDER_LABEL[d.funder],st)];
+    let rEgg = 0, rBan = 0;
+    ATT_CLASSES.forEach(c => {
+      const e = off ? {egg:0,banana:0} : (rec[c.key] || {egg:0, banana:0});
+      const eg = e.egg || 0, ba = e.banana || 0;
+      row.push(off ? xc(null,st) : xc(eg,st), off ? xc(null,st) : xc(ba,st));
+      rEgg += eg; rBan += ba;
+      classTotals[c.key].egg += eg; classTotals[c.key].banana += ba;
+    });
+    gEgg += rEgg; gBanana += rBan;
+    const eggRefs = ATT_CLASSES.map((c,i) => xlCol(eggCol(i)) + R).join(',');
+    const banRefs = ATT_CLASSES.map((c,i) => xlCol(banCol(i)) + R).join(',');
+    row.push(xfm('SUM('+eggRefs+')', rEgg, st),
+             xfm('SUM('+banRefs+')', rBan, st),
+             xfm(xlCol(totEggC)+R+'+'+xlCol(totBanC)+R, rEgg+rBan, st));
+    s2.push(row);
+  });
+  const foot = [xc('ತಿಂಗಳ ಒಟ್ಟು',XS.TOT), xc(null,XS.TOT), xc(null,XS.TOT)];
+  ATT_CLASSES.forEach((c,i) => {
+    foot.push(xfm('SUM('+xlCol(eggCol(i))+a1+':'+xlCol(eggCol(i))+a2+')', classTotals[c.key].egg, XS.TOT),
+              xfm('SUM('+xlCol(banCol(i))+a1+':'+xlCol(banCol(i))+a2+')', classTotals[c.key].banana, XS.TOT));
+  });
+  [[totEggC,gEgg],[totBanC,gBanana],[totAllC,gEgg+gBanana]].forEach(p => {
+    foot.push(xfm('SUM('+xlCol(p[0])+a1+':'+xlCol(p[0])+a2+')', p[1], XS.TOT));
+  });
+  s2.push(foot);
+  merges2.push(xlRange(s2.length-1, 0, s2.length-1, 2));
+  const widths2 = [13,12,12]; for(let i=3;i<nCols;i++) widths2.push(9);
+  const sheet2 = xlSheetXml(s2, {widths:widths2, merges:merges2, freeze:{x:3, y:4}, a4:'landscape'});
+
+  /* ---------- ಶೀಟ್ 3: ಕ್ರೋಢೀಕರಣ (ಎಲ್ಲವೂ ಹಾಜರಾತಿ ಶೀಟ್‌ನಿಂದ ಫಾರ್ಮುಲಾ) ---------- */
+  const s3 = [[xc(title, XS.TITLE)],
+    [xc('ಮೊಟ್ಟೆ ಬೆಲೆ (₹ / ಮಗು)', XS.LEFT), xc(state.eggPrice, XS.INPUT),
+     xc('ಹಳದಿ ಸೆಲ್‌ನಲ್ಲಿ ಬೆಲೆ ಬದಲಾಯಿಸಿದರೆ ಎಲ್ಲಾ ವೆಚ್ಚ ತಾನಾಗಿಯೇ ಬದಲಾಗುತ್ತದೆ', XS.NOTE)],
+    [xc('ಬಾಳೆಹಣ್ಣು ಬೆಲೆ (₹ / ಮಗು)', XS.LEFT), xc(state.bananaPrice, XS.INPUT)],
+    null];
+  const merges3 = [xlRange(0,0,0,6), xlRange(1,2,1,6)];
+  const EGG_P = '$B$2', BAN_P = '$B$3';
+  const heads = ['ತರಗತಿ ವಿಭಾಗ','ಮೊಟ್ಟೆ (ಮಕ್ಕಳು)','ಬಾಳೆಹಣ್ಣು (ಮಕ್ಕಳು)','ಒಟ್ಟು ಮಕ್ಕಳು','ಮೊಟ್ಟೆ ವೆಚ್ಚ','ಬಾಳೆ ವೆಚ್ಚ','ಒಟ್ಟು ವೆಚ್ಚ'];
+  const q = "'" + SH_ATT + "'!";
+  const fundRange = q + '$C$' + a1 + ':$C$' + a2;
+
+  // funder: 'govt' | 'apf' → ಆ ಸಂಸ್ಥೆಯ ಸಾಲುಗಳನ್ನು ಮಾತ್ರ SUMIF ಮಾಡುವ ಫಾರ್ಮುಲಾ
+  function sumifFormula(funder, groupKey, isEgg){
+    const parts = [];
+    ATT_CLASSES.forEach((c,i) => {
+      if(c.group !== groupKey) return;
+      const col = xlCol(isEgg ? eggCol(i) : banCol(i));
+      parts.push('SUMIF(' + fundRange + ',"' + FUNDER_LABEL[funder] + '",' + q + col + '$' + a1 + ':' + col + '$' + a2 + ')');
+    });
+    return parts.join('+');
+  }
+  const blockRows = {};                                   // funder → {groupKey: ಎಕ್ಸೆಲ್ ಸಾಲು}
+
+  function addBlock(heading, totalLabel, funder){
+    s3.push([xc(heading, XS.SECT)]);
+    merges3.push(xlRange(s3.length-1,0,s3.length-1,6));
+    s3.push(heads.map(h => xc(h, XS.HEAD)));
+    const first = s3.length + 1;                          // ಮೊದಲ ದತ್ತಾಂಶ ಸಾಲಿನ ಎಕ್ಸೆಲ್ ಸಂಖ್ಯೆ
+    const key = funder || 'grand';
+    blockRows[key] = {};
+    let a=0,b=0;
+    GROUPS.forEach((g, gi) => {
+      const R = first + gi;
+      blockRows[key][g.key] = R;
+      let t;
+      if(funder){
+        t = calcGroupFunderTotals(g.key, funder);
+      } else {
+        const gv = calcGroupFunderTotals(g.key,'govt'), ap = calcGroupFunderTotals(g.key,'apf');
+        t = {egg:gv.egg+ap.egg, banana:gv.banana+ap.banana};
+      }
+      a += t.egg; b += t.banana;
+      const eggF = funder ? sumifFormula(funder, g.key, true)  : 'B' + blockRows.govt[g.key] + '+B' + blockRows.apf[g.key];
+      const banF = funder ? sumifFormula(funder, g.key, false) : 'C' + blockRows.govt[g.key] + '+C' + blockRows.apf[g.key];
+      s3.push([xc(g.label,XS.LEFT),
+               xfm(eggF, t.egg, XS.CEN), xfm(banF, t.banana, XS.CEN),
+               xfm('B'+R+'+C'+R, t.egg+t.banana, XS.CEN),
+               xfm('B'+R+'*'+EGG_P, r2(t.egg*state.eggPrice), XS.MONEY),
+               xfm('C'+R+'*'+BAN_P, r2(t.banana*state.bananaPrice), XS.MONEY),
+               xfm('E'+R+'+F'+R, r2(t.egg*state.eggPrice + t.banana*state.bananaPrice), XS.MONEY)]);
+    });
+    const last = first + GROUPS.length - 1;
+    s3.push([xc(totalLabel,XS.TOTL),
+             xfm('SUM(B'+first+':B'+last+')', a, XS.TOT),
+             xfm('SUM(C'+first+':C'+last+')', b, XS.TOT),
+             xfm('SUM(D'+first+':D'+last+')', a+b, XS.TOT),
+             xfm('SUM(E'+first+':E'+last+')', r2(a*state.eggPrice), XS.MONEYTOT),
+             xfm('SUM(F'+first+':F'+last+')', r2(b*state.bananaPrice), XS.MONEYTOT),
+             xfm('SUM(G'+first+':G'+last+')', r2(a*state.eggPrice + b*state.bananaPrice), XS.MONEYTOT)]);
+    s3.push(null);
+  }
+  addBlock('ಸರ್ಕಾರದ ಲೆಕ್ಕ (ಸೋಮ, ಮಂಗಳ)', 'ಒಟ್ಟು (ಸರ್ಕಾರ)', 'govt');
+  addBlock('ಎ.ಪಿ.ಎಫ್ ಲೆಕ್ಕ (ಬುಧ, ಗುರು, ಶುಕ್ರ, ಶನಿ)', 'ಒಟ್ಟು (ಎ.ಪಿ.ಎಫ್)', 'apf');
+  addBlock('ಒಟ್ಟು ಮಾಸಿಕ ಕ್ರೋಢೀಕರಣ (ಸರ್ಕಾರ + ಎ.ಪಿ.ಎಫ್)', 'ಶಾಲೆಯ ಒಟ್ಟು ಮೊತ್ತ', null);
+  const sheet3 = xlSheetXml(s3, {widths:[34,17,19,15,15,15,15], merges:merges3, a4:'portrait'});
+
+  const blob = xlWorkbookBlob([
+    {name:'ದಿನಗಳ ಪಟ್ಟಿ', xml:sheet1},
+    {name:SH_ATT, xml:sheet2},
+    {name:'ಕ್ರೋಢೀಕರಣ', xml:sheet3}
+  ]);
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const namePart = (school || 'egg-banana-ledger').replace(/[^\w\u0C80-\u0CFF-]+/g, '_');
+  a.href = url;
+  a.download = `${namePart}_${monthVal || 'report'}.xlsx`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+
+function xlDownload(blob, fileName){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = fileName;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+/* ================= ತರಗತಿವಾರು ಹಾಜರಾತಿ (ಎಕ್ಸೆಲ್) — ಎ.ಪಿ.ಎಫ್ ಮತ್ತು ಸರಕಾರ ಪ್ರತ್ಯೇಕ ಶೀಟ್ ================= */
+function exportAttendanceExcel(){
+  if(!state.days.length){ alert('ಮೊದಲು ತಿಂಗಳ ಪಟ್ಟಿ ತಯಾರಿಸಿ.'); return; }
+  if(state.currentMonth){ saveMonthData(state.currentMonth); }
+  const school = ($('schoolNameInput').value || '').trim();
+  const monthVal = state.currentMonth || $('monthInput').value || '';
+  const monthLabel = monthVal ? monthVal.split('-').reverse().join('-') : '';
+  const FIRST = 2;
+  // ಕಾಲಮ್ ಜೋಡಣೆ: ಎಲ್.ಕೆ.ಜಿ, ಯು.ಕೆ.ಜಿ, [ಒಟ್ಟು], 1-5, [ಒಟ್ಟು], 6, 7, [ಒಟ್ಟು], ಇತರೆ, ನಂತರ ಒಟ್ಟು (ಮೊಟ್ಟೆ, ಬಾಳೆ, ಮಕ್ಕಳು)
+  const ci = (key) => ATT_CLASSES.findIndex(c => c.key === key);
+  const UNITS = [];
+  ['lkg','ukg'].forEach(k => UNITS.push({i:ci(k)}));
+  UNITS.push({members:[ci('lkg'),ci('ukg')]});
+  ['c1','c2','c3','c4','c5'].forEach(k => UNITS.push({i:ci(k)}));
+  UNITS.push({members:['c1','c2','c3','c4','c5'].map(ci)});
+  ['c6','c7'].forEach(k => UNITS.push({i:ci(k)}));
+  UNITS.push({members:[ci('c6'),ci('c7')]});
+  UNITS.push({i:ci('others')});
+  const clsEgg = {}, clsBan = {};                          // ತರಗತಿ ಸೂಚ್ಯಂಕ → ಕಾಲಮ್
+  UNITS.forEach((u,k) => { u.egg = FIRST + k*2; u.ban = u.egg + 1; if(u.i != null){ clsEgg[u.i] = u.egg; clsBan[u.i] = u.ban; } });
+  const eggCol = (i) => clsEgg[i], banCol = (i) => clsBan[i];
+  const totEggC = FIRST + UNITS.length*2, totBanC = totEggC + 1, totAllC = totEggC + 2, nCols = totAllC + 1;
+
+  // ಎ.ಪಿ.ಎಫ್ ಮತ್ತು ಸರಕಾರ — ಪ್ರತ್ಯೇಕ ಶೀಟ್; ಪ್ರತಿ ಶೀಟ್ A4 ಲ್ಯಾಂಡ್‌ಸ್ಕೇಪ್ ಒಂದು ಪುಟ
+  function attSheet(f){
+    const rows = [], merges = [], fi = 0;
+    const days = state.days.filter(d => d.funder === f.key);
+    const title = (fi === 0 && school ? school + ' - ' : '') + f.title + (monthLabel ? ' — ' + monthLabel : '');
+    const top = rows.length;                               // ಈ ಬ್ಲಾಕ್‌ನ ಮೊದಲ ಸಾಲು (0 ರಿಂದ)
+    const a1 = top + 5, a2 = top + 4 + days.length;        // ದತ್ತಾಂಶ ಸಾಲುಗಳ ಎಕ್ಸೆಲ್ ವ್ಯಾಪ್ತಿ
+    const h1 = [xc('ದಿನಾಂಕ',XS.HEAD), xc('ವಾರ',XS.HEAD)];
+    const h2 = [xc(null,XS.HEAD), xc(null,XS.HEAD)];
+    merges.push(xlRange(top,0,top,nCols-1), xlRange(top+2,0,top+3,0), xlRange(top+2,1,top+3,1));
+    UNITS.forEach(u => {
+      h1.push(xc(u.members ? 'ಒಟ್ಟು' : ATT_CLASSES[u.i].label, XS.HEAD), xc(null,XS.HEAD));
+      h2.push(xc('ಮೊಟ್ಟೆ',XS.HEAD), xc('ಬಾಳೆ',XS.HEAD));
+      merges.push(xlRange(top+2, u.egg, top+2, u.ban));
+    });
+    h1.push(xc('ಒಟ್ಟು',XS.HEAD), xc(null,XS.HEAD), xc(null,XS.HEAD));
+    h2.push(xc('ಮೊಟ್ಟೆ',XS.HEAD), xc('ಬಾಳೆ',XS.HEAD), xc('ಮಕ್ಕಳು',XS.HEAD));
+    merges.push(xlRange(top+2, totEggC, top+2, totAllC));
+    rows.push([xc(title, XS.TITLE)], null, h1, h2);
+    const classTotals = {}; ATT_CLASSES.forEach(c => classTotals[c.key] = {egg:0, banana:0});
+    let gE = 0, gB = 0;
+    days.forEach((d, idx) => {
+      const R = a1 + idx, rec = state.attendance[d.date] || {}, off = !eggOn(d);
+      const st = d.holiday ? XS.HOL : XS.CEN;
+      const row = [xc(fmtDate(d.date),st), xc(d.weekdayName,st)];
+      let rE = 0, rB = 0;
+      const cv = {};                                       // ತರಗತಿ ಸೂಚ್ಯಂಕ → {eg, ba}
+      ATT_CLASSES.forEach((c,i) => {
+        const e = off ? {egg:0,banana:0} : (rec[c.key] || {egg:0, banana:0});
+        cv[i] = {eg: e.egg || 0, ba: e.banana || 0};
+        rE += cv[i].eg; rB += cv[i].ba;
+        classTotals[c.key].egg += cv[i].eg; classTotals[c.key].banana += cv[i].ba;
+      });
+      UNITS.forEach(u => {
+        if(u.members){
+          const ge = u.members.reduce((a,i) => a + cv[i].eg, 0), gb = u.members.reduce((a,i) => a + cv[i].ba, 0);
+          const stg = d.holiday ? XS.HOL : XS.TOT;
+          row.push(off ? xc(null,stg) : xfm(u.members.map(i => xlCol(eggCol(i))+R).join('+'), ge, stg),
+                   off ? xc(null,stg) : xfm(u.members.map(i => xlCol(banCol(i))+R).join('+'), gb, stg));
+        } else {
+          row.push(off ? xc(null,st) : xc(cv[u.i].eg,st), off ? xc(null,st) : xc(cv[u.i].ba,st));
+        }
+      });
+      gE += rE; gB += rB;
+      row.push(xfm('SUM('+ATT_CLASSES.map((c,i) => xlCol(eggCol(i))+R).join(',')+')', rE, st),
+               xfm('SUM('+ATT_CLASSES.map((c,i) => xlCol(banCol(i))+R).join(',')+')', rB, st),
+               xfm(xlCol(totEggC)+R+'+'+xlCol(totBanC)+R, rE+rB, st));
+      rows.push(row);
+    });
+    const foot = [xc('ಒಟ್ಟು',XS.TOT), xc(null,XS.TOT)];
+    const sumF = (c) => days.length ? 'SUM('+xlCol(c)+a1+':'+xlCol(c)+a2+')' : '0';
+    UNITS.forEach(u => {
+      const ks = (u.members || [u.i]).map(i => ATT_CLASSES[i].key);
+      const ve = ks.reduce((a,k) => a + classTotals[k].egg, 0), vb = ks.reduce((a,k) => a + classTotals[k].banana, 0);
+      foot.push(xfm(sumF(u.egg), ve, XS.TOT), xfm(sumF(u.ban), vb, XS.TOT));
+    });
+    [[totEggC,gE],[totBanC,gB],[totAllC,gE+gB]].forEach(q => foot.push(xfm(sumF(q[0]), q[1], XS.TOT)));
+    rows.push(foot);
+    merges.push(xlRange(rows.length-1, 0, rows.length-1, 1));
+    /* ---------- ಘೋಷ್ವಾರೆ: ತರಗತಿ ವಿಭಾಗವಾರು ಮೊಟ್ಟೆ / ಬಾಳೆ / ಒಟ್ಟು ಫಲಾನುಭವಿ / ಮೊತ್ತ ---------- */
+    const footRow = a2 + 1;                                  // ಮೇಲಿನ "ಒಟ್ಟು" ಸಾಲಿನ ಎಕ್ಸೆಲ್ ಸಂಖ್ಯೆ
+    const mk = (spec, filler) => {                           // spec: [[c1,c2,cell], ...] → ಒಂದು ಸಾಲು (ವಿಲೀನ ಸಹಿತ)
+      const r = rows.length, arr = [];
+      for(let c=0;c<nCols;c++) arr.push(null);
+      spec.forEach(sp => {
+        for(let c=sp[0];c<=sp[1];c++) arr[c] = (c === sp[0]) ? sp[2] : xc(null, filler);
+        if(sp[1] > sp[0]) merges.push(xlRange(r, sp[0], r, sp[1]));
+      });
+      return arr;
+    };
+    rows.push(null);
+    rows.push(mk([[0,nCols-1,xc('ಘೋಷ್ವಾರೆ (ತರಗತಿ ವಿಭಾಗವಾರು)', XS.SECT)]], XS.SECT));
+    // ಘೋಷ್ವಾರೆ ಕಾಲಮ್ ವ್ಯಾಪ್ತಿ: ದಾಖಲಾತಿ C-F, ಹಾಜರಾತಿ G-J, ಮೊಟ್ಟೆ K-O, ಬಾಳೆ P-T, ಒಟ್ಟು ಫಲಾನುಭವಿ U-X, ಮೊತ್ತ Y-AE
+    const sumHdr = [[0,1,xc('ವಿಭಾಗ',XS.HEAD)],[2,5,xc('ದಾಖಲಾತಿ',XS.HEAD)],[6,9,xc('ಹಾಜರಾತಿ',XS.HEAD)],
+                    [10,14,xc('ಬೇಯಿಸಿದ ಮೊಟ್ಟೆ',XS.HEAD)],[15,19,xc('ಬಾಳೆ ಹಣ್ಣು',XS.HEAD)],
+                    [20,23,xc('ಒಟ್ಟು ಫಲಾನುಭವಿ',XS.HEAD)],[24,nCols-1,xc('ಮೊತ್ತ',XS.HEAD)]];
+    rows.push(mk(sumHdr, XS.HEAD));
+    const eggRate = r2n(state.eggPrice), banRate = r2n(state.bananaPrice);   // ಮೊಟ್ಟೆ ₹ ಪ್ರತಿ ಮಗುವಿಗೆ (ಇಂಧನ ಸೇರಿಸಿಲ್ಲ)
+    const grpList = [{key:'lkg',label:'ಎಲ್.ಕೆ.ಜಿ'},{key:'ukg',label:'ಯು.ಕೆ.ಜಿ'},{key:'g15',label:'1 ರಿಂದ 5'},{key:'g67',label:'6 ರಿಂದ 7'}];
+    const othersTot = classTotals.others.egg + classTotals.others.banana;
+    if(othersTot > 0) grpList.push({key:'others',label:'ಇತರೆ'});
+    const firstSum = rows.length + 1, lastSum = firstSum + grpList.length - 1;
+    const rateRow = lastSum + 3;                             // ದರ ಸಾಲಿನ ಎಕ್ಸೆಲ್ ಸಂಖ್ಯೆ
+    const EGG_RATE = '$F$' + rateRow, BAN_RATE = '$M$' + rateRow;
+    const cEnr = 'C', cAtt = 'G', cEgg = 'K', cBan = 'P', cTot = 'U', cAmt = 'Y';
+    // ದಾಖಲಾತಿ: ಫಾರ್ಮ್‌ನಿಂದ ಕೊನೆಯ ಬಾರಿ ಬಂದ ಪ್ರತಿ ತರಗತಿಯ ದಾಖಲಾತಿ ಸಂಖ್ಯೆ
+    const enrOf = (key) => lastEnrolled(key);
+    let tE = 0, tB = 0, enrTotal = 0;
+    grpList.forEach(g => {
+      const R = rows.length + 1;
+      const idx = ATT_CLASSES.map((c,i) => c.group === g.key ? i : -1).filter(i => i >= 0);
+      const e = idx.reduce((a,i) => a + classTotals[ATT_CLASSES[i].key].egg, 0);
+      const b = idx.reduce((a,i) => a + classTotals[ATT_CLASSES[i].key].banana, 0);
+      tE += e; tB += b;
+      const enrolled = idx.reduce((a,i) => a + (enrOf(ATT_CLASSES[i].key) || 0), 0);
+      enrTotal += enrolled;
+      const eF = idx.map(i => xlCol(eggCol(i)) + footRow).join('+');
+      const bF = idx.map(i => xlCol(banCol(i)) + footRow).join('+');
+      rows.push(mk([[0,1,xc(g.label,XS.LEFT)],[2,5,xc(enrolled || null,XS.AMTIN)],
+                    [6,9,xfm(cTot+R, e+b, XS.CEN)],
+                    [10,14,xfm(eF, e, XS.CEN)],[15,19,xfm(bF, b, XS.CEN)],
+                    [20,23,xfm(cEgg+R+'+'+cBan+R, e+b, XS.CEN)],
+                    [24,nCols-1,xfm(cEgg+R+'*'+EGG_RATE+'+'+cBan+R+'*'+BAN_RATE, e*eggRate + b*banRate, XS.AMT)]], XS.CEN));
+    });
+    const T = rows.length + 1, sc = (c) => c + firstSum + ':' + c + lastSum;
+    rows.push(mk([[0,1,xc('ಒಟ್ಟು',XS.TOTL)],
+                  [2,5,xfm('SUM('+cEnr+firstSum+':'+cEnr+lastSum+')', enrTotal, XS.TOT)],
+                  [6,9,xfm('SUM('+cAtt+firstSum+':'+cAtt+lastSum+')', tE+tB, XS.TOT)],
+                  [10,14,xfm('SUM('+cEgg+firstSum+':'+cEgg+lastSum+')', tE, XS.TOT)],
+                  [15,19,xfm('SUM('+cBan+firstSum+':'+cBan+lastSum+')', tB, XS.TOT)],
+                  [20,23,xfm('SUM('+cTot+firstSum+':'+cTot+lastSum+')', tE+tB, XS.TOT)],
+                  [24,nCols-1,xfm('SUM('+cAmt+firstSum+':'+cAmt+lastSum+')', tE*eggRate + tB*banRate, XS.AMTTOT)]], XS.TOT));
+    rows.push(null);
+    rows.push(mk([[0,4,xc('ಮೊಟ್ಟೆ ದರ (ಪ್ರತಿ ಮಗುವಿಗೆ)',XS.LEFT)],[5,5,xc(eggRate,XS.AMTIN)],
+                  [7,11,xc('ಬಾಳೆಹಣ್ಣು ದರ (ಪ್ರತಿ ಮಗುವಿಗೆ)',XS.LEFT)],[12,13,xc(banRate,XS.AMTIN)]], XS.LEFT));
+    // ಕಾಲಮ್ ಕಿರಿದು ಮಾಡಿದರೆ ಪುಟಕ್ಕೆ ಹೊಂದಿಸುವಾಗ ಅಕ್ಷರ ಕಡಿಮೆ ಚಿಕ್ಕದಾಗುತ್ತದೆ (ಫಾಂಟ್ ದೊಡ್ಡದಾಗಿ ಕಾಣುತ್ತದೆ)
+    const widths = [11.5,10.5]; for(let i=2;i<totEggC;i++) widths.push(5.6); widths.push(7,7,8.5);
+    return xlSheetXml(rows, {widths, merges, freeze:{x:2, y:4}, a4:'landscape', onePage:true});
+  }
+  const blob = xlWorkbookBlob(ATT_FUNDERS.map(f => ({name: f.key === 'apf' ? 'ಎ.ಪಿ.ಎಫ್ ಹಾಜರಾತಿ' : 'ಸರಕಾರದ ಹಾಜರಾತಿ', xml: attSheet(f)})));
+  const namePart = (school || 'attendance').replace(/[^\w\u0C80-\u0CFF-]+/g, '_');
+  xlDownload(blob, `${namePart}_attendance_${monthVal || 'report'}.xlsx`);
+}
+
+/* ================= APF / GOVT ದಿನವಾರು ವರದಿ (ಎಕ್ಸೆಲ್) =================
+   APF_GOVT_REPORT.xlsx ಮಾದರಿಯಲ್ಲಿ: 2 ಶೀಟ್ (APF, GOVT); ಪ್ರತಿ ಸಂಸ್ಥೆಯ ಆಹಾರ ವಿತರಿಸಿದ
+   ದಿನಗಳ ಸಾಲುಗಳು (ರಜೆ ದಿನಗಳನ್ನು ಬಿಟ್ಟು), ಕೊನೆಯಲ್ಲಿ "ಒಟ್ಟು" ಸಾಲು.
+   ವೆಚ್ಚ, ಫಲಾನುಭವಿಗಳು, ಒಟ್ಟು ಎಲ್ಲವೂ ಫಾರ್ಮುಲಾ; ದರ L4, L5 ಸೆಲ್‌ಗಳಲ್ಲಿ. */
+function exportApfGovtReport(){
+  if(!state.days.length){ alert('ಮೊದಲು ತಿಂಗಳ ಪಟ್ಟಿ ತಯಾರಿಸಿ.'); return; }
+  const SI = schoolInfo();
+  if(state.currentMonth){ saveMonthData(state.currentMonth); }
+  const school = ($('schoolNameInput').value || '').trim();
+  const monthVal = state.currentMonth || $('monthInput').value || '';
+  const EN = ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
+  const KN = ['ಜನವರಿ','ಫೆಬ್ರವರಿ','ಮಾರ್ಚ್','ಏಪ್ರಿಲ್','ಮೇ','ಜೂನ್','ಜುಲೈ','ಆಗಸ್ಟ್','ಸೆಪ್ಟೆಂಬರ್','ಅಕ್ಟೋಬರ್','ನವೆಂಬರ್','ಡಿಸೆಂಬರ್'];
+  const mi = monthVal ? parseInt(monthVal.split('-')[1],10)-1 : -1;
+  const yr = monthVal ? parseInt(monthVal.split('-')[0],10) : '';
+  const mLabel = mi >= 0 ? KN[mi]+'-'+yr : '';
+  const prevLabel = mi >= 0 ? KN[(mi+11)%12]+'-'+(mi === 0 ? yr-1 : yr) : '';
+  const r2 = (n) => Math.round(n*100)/100;
+  const f2 = (n) => (Math.round(n*100)/100).toFixed(2);
+  const cylR = state.cylRate != null ? state.cylRate : 0.5;      // ಸಿಲಿಂಡರ್: ಮೊಟ್ಟೆ ತಿಂದ ಪ್ರತಿ ಮಗುವಿಗೆ
+  const eggR = r2(state.eggPrice);                               // ಮೊಟ್ಟೆ ದರ (ಇಂಧನ ಹೊರತು) = 5.50
+  const banR = state.bananaPrice;
+
+  function reportSheet(funder){
+    const apf = funder === 'apf';
+    const uc = ucCompute(state.currentMonth || monthVal, funder);
+    const days = state.days.filter(d => eggOn(d) && d.funder === funder);
+    const n = days.length, F = 11, LR = 10 + n, T = 11 + n;      // ಎಕ್ಸೆಲ್ ಸಾಲು: ಮೊದಲ, ಕೊನೆಯ, ಒಟ್ಟು
+    const rows = [], merges = [], H = {8:85};
+    const put = (r,c,cell) => { rows[r] = rows[r] || []; rows[r][c] = cell; };
+    const mc = (r,c1,c2,v,s,re) => {
+      re = re == null ? r : re;
+      for(let i=r;i<=re;i++) for(let j=c1;j<=c2;j++) put(i,j, (i===r && j===c1) ? ((v && v.f) ? v : xc(v,s)) : xc(null,s));
+      if(re > r || c2 > c1) merges.push(xlRange(r,c1,re,c2));
+    };
+
+    mc(0,0,9,'ಜಿಲ್ಲಾ ಪಂಚಾಯತ ಧಾರವಾಡ',XS.RHEAD); H[0]=22;
+    mc(1,0,9,'ಅಕ್ಷರ ದಾಸೋಹ ವಿಭಾಗ ತಾಲೂಕ ಪಂಚಾಯತ ಹುಬ್ಬಳ್ಳಿ',XS.RHEAD); H[1]=22;
+    mc(2,0,9,'ಶಾಲಾ ಶಿಕ್ಷಣ ಮತ್ತು ಸಾಕ್ಷರತಾ ಇಲಾಖೆ ಪ್ರಧಾನ ಮಂತ್ರಿ ಪೋಷಣ್ ಶಕ್ತಿ ನಿರ್ಮಾಣ್ (ಅಕ್ಷರ ದಾಸೋಹ ಯೋಜನೆ) ಪೂರಕ ಪೌಷ್ಟಿಕ ಆಹಾರ ವಿತರಣೆಯ ಉಪಯೋಗಿತಾ ಪತ್ರ (ಮೊಟ್ಟೆ,ಬಾಳೆಹಣ್ಣು)',XS.RHEAD); H[2]=48;
+    put(3,0,xc('ತಿಂಗಳು:',XS.RBOLD)); put(3,2,xc(mLabel,XS.RBOLD));
+    put(4,0,xc('ಶಾಲೆಯ ಹೆಸರು:',XS.RBOLD)); put(4,2,xc(school,XS.RBOLD)); put(4,5,xc('ಶಾಲಾ ಡೈಸ್ ಕೋಡ್:',XS.RBOLD)); put(4,7,xc(SI.dise,XS.RBOLD));
+    put(5,0,xc('ಮುಖ್ಯ ಶಿಕ್ಷಕರ ಹೆಸರು:',XS.RBOLD)); put(5,2,xc(SI.head,XS.RBOLD));
+    put(6,0,xc('ಮುಖ್ಯ ಶಿಕ್ಷಕರ/ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ:',XS.RBOLD)); put(6,2,xc(SI.mobile,XS.RBOLD));
+    put(6,5,xc('ಕ್ಲಸ್ಟರ್ ಹೆಸರು:',XS.RBOLD)); put(6,7,xc(SI.cluster,XS.RBOLD));
+    mc(7,0,9, apf ? 'ಅಜೀಂ ಪ್ರೇಮ್‌ಜಿ ಫೌಂಡೇಶನ್ ರವರ ಫಲಾನುಭವಿಗಳ ಹಾಗೂ ಸಾದಿಲ್ವಾರು ಖರ್ಚು ವೆಚ್ಚದ ವಿವರ (ನಿಗದಿಪಡಿಸಿದ ದಿನಗಳು-'+n+' ದಿನ)'
+                    : 'ರಾಜ್ಯ ಸರಕಾರದ (ಶಾಲಾ ಶಿಕ್ಷಣ ಇಲಾಖೆ) ಪೂ.ಪೌ.ಆಹಾರದ ಫಲಾನುಭವಿಗಳು ಹಾಗೂ ಸಾದಿಲ್ವಾರು ಖರ್ಚು ವೆಚ್ಚದ ವಿವರ (ನಿಗದಿಪಡಿಸಿದ ದಿನಗಳು-'+n+')',XS.RHEAD); H[7]=36;
+
+    ['ಕ್ರ.ಸಂ','ವಿತರಿಸಿದ ದಿನಾಂಕ','ದಾಖಲಾತಿ','ವಿತರಿಸಿದ ದಿನದ ಹಾಜರಾತಿ','ಮೊಟ್ಟೆ ಸೇವಿಸಿದ ಮಕ್ಕಳ ಸಂಖ್ಯೆ'].forEach((t,c) => put(8,c,xc(t,XS.RHEAD)));
+    put(8,5,xfm('"ಮೊಟ್ಟೆ ವೆಚ್ಚ ("&TEXT($L$10,"0.00")&" ರೂ. ಅಂತೆ) ಇಂಧನ ವೆಚ್ಚ ಹೊರತು ಪಡಿಸಿ"','ಮೊಟ್ಟೆ ವೆಚ್ಚ ('+f2(eggR)+' ರೂ. ಅಂತೆ) ಇಂಧನ ವೆಚ್ಚ ಹೊರತು ಪಡಿಸಿ',XS.RHEAD));
+    put(8,6,xc('ಬಾಳೆಹಣ್ಣು ಸೇವಿಸಿದ ಮಕ್ಕಳ ಸಂಖ್ಯೆ',XS.RHEAD));
+    put(8,7,xfm('"2 ಬಾಳೆ ಹಣ್ಣಿಗೆ ವೆಚ್ಚ ("&TEXT($L$11,"0.00")&" ಅಂತೆ)"','2 ಬಾಳೆ ಹಣ್ಣಿಗೆ ವೆಚ್ಚ ('+f2(banR)+' ಅಂತೆ)',XS.RHEAD));
+    put(8,8,xc('ಒಟ್ಟು ಫಲಾನುಭವಿಗಳ ಸಂಖ್ಯೆ (i=e+g)',XS.RHEAD)); put(8,9,xc('ಇಂದಿನ ಒಟ್ಟು ಖರ್ಚು (j=f+h)',XS.RHEAD));
+    'abcdefghij'.split('').forEach((l,c) => put(9,c,xc(l,XS.RTOT)));
+
+    // ದರ ಪೆಟ್ಟಿಗೆ (K:L) — ಹಳದಿ ಸೆಲ್ ಬದಲಿಸಿದರೆ ಎಲ್ಲಾ ವೆಚ್ಚ ಬದಲಾಗುತ್ತದೆ
+    mc(8,10,11,'ದರ (₹ / ಮಗು)',XS.RTOT);
+    put(9,10,xc('ಮೊಟ್ಟೆ (ಇಂಧನ ಹೊರತು)',XS.LEFT)); put(9,11,xc(eggR,XS.INPUT));
+    put(10,10,xc('ಬಾಳೆಹಣ್ಣು (2)',XS.LEFT));       put(10,11,xc(banR,XS.INPUT));
+    put(11,10,xc('ಸಿಲಿಂಡರ್ (ಮೊಟ್ಟೆ ಮಗುವಿಗೆ)',XS.LEFT)); put(11,11,xc(cylR,XS.INPUT));
+
+    let sE=0, sG=0, sA=0;
+    const grp = {lkg:[0,0], ukg:[0,0], g15:[0,0], g67:[0,0], others:[0,0]};
+    const enr = {};
+    ATT_CLASSES.forEach(c => { const lv = lastEnrolled(c.key); if(lv != null) enr[c.key] = lv; });   // ಕೊನೆಯ ಬಾರಿ ಬಂದ ದಾಖಲಾತಿ
+    days.forEach((d,i) => {
+      const R = F + i, r = R - 1, rec = state.attendance[d.date] || {};
+      let e=0, g=0, pres=0, hasP=false, enSum=0, hasE=false;
+      ATT_CLASSES.forEach(c => {
+        const v = rec[c.key] || {}; e += v.egg||0; g += v.banana||0;
+        if(v.present != null){ pres += v.present; hasP = true; }
+        if(v.enrolled != null){ enSum += v.enrolled; hasE = true; }
+        grp[c.group][0] += v.egg||0; grp[c.group][1] += v.banana||0;
+      });
+      sE += e; sG += g; sA += hasP ? pres : e+g;
+      put(r,0,xc(i+1,XS.RCELL)); put(r,1,xc(fmtDate(d.date),XS.RCELL));
+      put(r,2,xc(hasE ? enSum : null,XS.RCELL));
+      put(r,3,hasP ? xc(pres,XS.RCELL) : xfm('E'+R+'+G'+R,e+g,XS.RCELL));
+      put(r,4,xc(e,XS.RCELL)); put(r,5,xfm('E'+R+'*$L$10',r2(e*eggR),XS.RMONEY));
+      put(r,6,xc(g,XS.RCELL)); put(r,7,xfm('G'+R+'*$L$11',r2(g*banR),XS.RMONEY));
+      put(r,8,xfm('E'+R+'+G'+R,e+g,XS.RCELL)); put(r,9,xfm('F'+R+'+H'+R,r2(e*eggR+g*banR),XS.RMONEY));
+      H[r] = 21;
+    });
+    const food = r2(sE*eggR + sG*banR), cyl = r2(sE*cylR);
+
+    // ಒಟ್ಟು ಸಾಲು
+    const t = T - 1;
+    mc(t,0,1,'ಒಟ್ಟು',XS.RTOT); put(t,2,xc(null,XS.RTOT));
+    [['D',sA,XS.RTOT],['E',sE,XS.RTOT],['F',r2(sE*eggR),XS.RTOTMONEY],['G',sG,XS.RTOT],['H',r2(sG*banR),XS.RTOTMONEY],['I',sE+sG,XS.RTOT],['J',food,XS.RTOTMONEY]]
+      .forEach((a,k) => put(t,3+k, n ? xfm('SUM('+a[0]+F+':'+a[0]+LR+')',a[1],a[2]) : xc(0,a[2])));
+    H[t] = 22;
+
+    // ಸಿಲಿಂಡರ್ ಖರೀದಿಸಿದ ವಿವರ
+    let r = T;
+    mc(r,0,9,'ಸಿಲಿಂಡರ್ ಖರೀದಿಸಿದ ವಿವರ',XS.RTOT); r++;
+    put(r,0,xc('ಕ್ರ.ಸಂ',XS.RHEAD)); put(r,1,xc('ಖರೀದಿಸಿದ ಸಿಲಿಂಡರ್‌ಗಳ ಸಂಖ್ಯೆ',XS.RHEAD));
+    mc(r,2,3,'ಸಿಲಿಂಡರ್ ಖರೀದಿಸಿದ ದಿನಾಂಕ',XS.RHEAD); mc(r,4,7,'ಸಿಲಿಂಡರ್ ವಿತರಿಸಿದ ಏಜೆನ್ಸಿ ಹೆಸರು',XS.RHEAD); mc(r,8,9,'ಸಿಲಿಂಡರ್ ಖರೀದಿಗೆ ವೆಚ್ಚ',XS.RHEAD); H[r]=36; r++;
+    put(r,0,xc(1,XS.RCELL)); put(r,1,xc(null,XS.RCELL)); mc(r,2,3,null,XS.RCELL); mc(r,4,7,null,XS.RCELL);
+    const cylRow = r + 1;
+    mc(r,8,9,xfm('$L$12*E'+T,cyl,XS.RMONEY),XS.RMONEY); H[r]=21; r++;
+
+    // ಮಾಹೆಯ ಒಟ್ಟು ವೆಚ್ಚ
+    mc(r,0,9,mLabel+' ರ ಮಾಹೆಯ ಒಟ್ಟು ವೆಚ್ಚ',XS.RTOT); r++;
+    put(r,0,xc(null,XS.RHEAD));
+    mc(r,1,3,'ಮೊಟ್ಟೆ ಖರೀದಿ ವೆಚ್ಚ = '+f2(eggR)+' * ಮಕ್ಕಳ ಸಂಖ್ಯೆ',XS.RHEAD); mc(r,4,5,'2 ಬಾಳೆಹಣ್ಣು ಖರೀದಿ ವೆಚ್ಚ = '+f2(banR)+' * ಮಕ್ಕಳ ಸಂಖ್ಯೆ',XS.RHEAD);
+    mc(r,6,7,'ಸಿಲಿಂಡರ್ ಖರೀದಿಗೆ ವೆಚ್ಚ ('+f2(cylR)+' * ಮೊಟ್ಟೆ ಮಕ್ಕಳು)',XS.RHEAD); mc(r,8,9,'ಅಂತೂ ಒಟ್ಟು ವೆಚ್ಚ',XS.RHEAD); H[r]=36; r++;
+    const mv = r + 1;
+    put(r,0,xc(null,XS.RCELL));
+    mc(r,1,3,xfm('F'+T,r2(sE*eggR),XS.RMONEY),XS.RMONEY); mc(r,4,5,xfm('H'+T,r2(sG*banR),XS.RMONEY),XS.RMONEY);
+    mc(r,6,7,xfm('I'+cylRow,cyl,XS.RMONEY),XS.RMONEY); mc(r,8,9,xfm('B'+mv+'+E'+mv+'+G'+mv,r2(food+cyl),XS.RMONEY),XS.RMONEY); H[r]=22; r += 2;
+
+    // ಘೋಷವಾರೆ
+    mc(r,0,9,'ಘೋಷವಾರೆ',XS.RTOT); r++;
+    mc(r,0,0,'ಕ್ರ.ಸಂ',XS.RHEAD,r+1); mc(r,1,3,'ತರಗತಿ',XS.RHEAD,r+1); mc(r,4,4,'ದಾಖಲಾತಿ',XS.RHEAD,r+1);
+    mc(r,5,8,'ಪೂರಕ ಪೌಷ್ಟಿಕ ಆಹಾರ ವಿತರಣೆ (ಸ್ವೀಕೃತಿ)',XS.RHEAD); mc(r,9,9,'ಒಟ್ಟು ಫಲಾನುಭವಿಗಳು',XS.RHEAD,r+1);
+    mc(r+1,5,6,'ಮೊಟ್ಟೆ',XS.RHEAD); mc(r+1,7,8,'ಬಾಳೆಹಣ್ಣು',XS.RHEAD); H[r]=24; H[r+1]=21; r += 2;
+    const ev = (k) => enr[k] || 0;
+    const spec = [
+      ['KPS (LKG/UKG)', 0, 0, 0],
+      ['LKG/UKG (PAB) ಉಪನಿರ್ದೇಶಕರ ಪಟ್ಟಿಯಂತೆ (2025-26 ಸಾಲಿಗೆ ಅನುಮೋದಿತವಾದ ಶಾಲೆ ಮಾತ್ರ)', ev('lkg')+ev('ukg'), grp.lkg[0]+grp.ukg[0], grp.lkg[1]+grp.ukg[1]],
+      ['1 ರಿಂದ 5', ev('c1')+ev('c2')+ev('c3')+ev('c4')+ev('c5'), grp.g15[0], grp.g15[1]],
+      ['6 ರಿಂದ 8', ev('c6')+ev('c7'), grp.g67[0], grp.g67[1]],
+      ['9 ರಿಂದ 10', 0, 0, 0]];
+    if(grp.others[0] + grp.others[1] > 0) spec.push(['ಇತರೆ (SATS ನಲ್ಲಿ ಇಲ್ಲದ ಮಕ್ಕಳು)', ev('others'), grp.others[0], grp.others[1]]);
+    const c0 = r + 1;
+    spec.forEach((p,k) => {
+      const x = r + 1;
+      put(r,0,xc(k+1,XS.RCELL)); mc(r,1,3,p[0],XS.RHEAD); put(r,4,xc(p[1] || null,XS.RCELL));
+      mc(r,5,6,p[2],XS.RCELL); mc(r,7,8,p[3],XS.RCELL); put(r,9,xfm('F'+x+'+H'+x,p[2]+p[3],XS.RCELL));
+      H[r] = (k === 1) ? 48 : 21; r++;
+    });
+    const c1x = r, tot = (i) => spec.reduce((a,p) => a + p[i], 0);
+    mc(r,0,3,'ಒಟ್ಟು',XS.RTOT);
+    put(r,4,xfm('SUM(E'+c0+':E'+c1x+')',tot(1),XS.RTOT));
+    mc(r,5,6,xfm('SUM(F'+c0+':F'+c1x+')',tot(2),XS.RTOT),XS.RTOT); mc(r,7,8,xfm('SUM(H'+c0+':H'+c1x+')',tot(3),XS.RTOT),XS.RTOT);
+    put(r,9,xfm('SUM(J'+c0+':J'+c1x+')',tot(2)+tot(3),XS.RTOT)); H[r]=22; r += 2;
+
+    // ಅನುದಾನದ ಸಾದಿಲ್ವಾರು ವಿವರ
+    mc(r,0,9, apf ? 'ಅಜೀಂ ಪ್ರೇಮ್ ಜೀ ಅನುದಾನದ ಸಾದಿಲ್ವಾರು ಖರ್ಚು ವೆಚ್ಚದ ವಿವರ' : 'ರಾಜ್ಯ ಸರಕಾರದ ಅನುದಾನದ ಸಾದಿಲ್ವಾರು ಖರ್ಚು ವೆಚ್ಚದ ವಿವರ',XS.RTOT); r++;
+    const h1 = r, h2 = r + 1, lr = r + 2, vr = r + 3, X = vr + 1;
+    const open = prevLabel + ' ರ ಅಂತ್ಯಕ್ಕೆ ಉಳಿದ ಅನುದಾನ', spent = 'ಖರ್ಚು ('+mLabel+'ರಲ್ಲಿ ಖರ್ಚಾದ ಅನುದಾನ)';
+    const FOOD = 'ಪೂರಕ ಪೌಷ್ಟಿಕ ಆಹಾರದ ಖರ್ಚು (ಮೊಟ್ಟೆ/ಬಾಳೆಹಣ್ಣು)', CYL = 'ಸಿಲಿಂಡರ್ ಖರೀದಿ ವೆಚ್ಚ';
+    mc(h1,0,1,open,XS.RHEAD,h2);
+    if(apf){
+      mc(h1,2,3,'ಈ ತಿಂಗಳಲ್ಲಿ ಜಮೆಯಾದ ಅನುದಾನ',XS.RHEAD,h2); mc(h1,4,5,'ಒಟ್ಟು ಜಮೆಯಾದ ಅನುದಾನ (c=a+b)',XS.RHEAD,h2);
+      mc(h1,6,8,spent,XS.RHEAD); put(h2,6,xc(FOOD,XS.RHEAD)); put(h2,7,xc(CYL,XS.RHEAD)); put(h2,8,xc('ಒಟ್ಟು ಖರ್ಚು (f=d+e)',XS.RHEAD));
+      mc(h1,9,9,'ಉಳಿಕೆ (g=c-f)',XS.RHEAD,h2);
+      mc(lr,0,1,'a',XS.RTOT); mc(lr,2,3,'b',XS.RTOT); mc(lr,4,5,'c',XS.RTOT);
+      [['d',6],['e',7],['f',8],['g',9]].forEach(a => put(lr,a[1],xc(a[0],XS.RTOT)));
+      mc(vr,0,1,uc.opening,XS.INPUT); mc(vr,2,3,uc.received,XS.INPUT);
+      mc(vr,4,5,xfm('SUM(A'+X+',C'+X+')',r2(uc.opening+uc.received),XS.RMONEY),XS.RMONEY);
+      put(vr,6,xfm('B'+mv+'+E'+mv,food,XS.RMONEY)); put(vr,7,xfm('G'+mv,cyl,XS.RMONEY));
+      put(vr,8,xfm('G'+X+'+H'+X,r2(food+cyl),XS.RMONEY)); put(vr,9,xfm('E'+X+'-I'+X,uc.remaining,XS.RMONEY));
+    } else {
+      mc(h1,2,2,'ಬಿಡುಗಡೆಯಾದ ಅನುದಾನ (2026-27 ನೇ ಸಾಲಿನಲ್ಲಿ ಬಿಡುಗಡೆಯಾದ ಅನುದಾನ)',XS.RHEAD,h2);
+      mc(h1,3,3,'ಬೇರೆ ಶಾಲೆಯಿಂದ ಸ್ವೀಕರಿಸಿದ ರಾಜ್ಯ ಸರಕಾರದ ಚೆಕ್ ಅನುದಾನದ ಮೊತ್ತ (2026-27 ನೇ ಸಾಲಿನಲ್ಲಿ)',XS.RHEAD,h2);
+      mc(h1,4,4,'ಒಟ್ಟು ಜಮೆಯಾದ ಅನುದಾನ (d=a+b+c)',XS.RHEAD,h2);
+      mc(h1,5,8,spent,XS.RHEAD); put(h2,5,xc(FOOD,XS.RHEAD)); put(h2,6,xc(CYL,XS.RHEAD));
+      put(h2,7,xc('ಬೇರೆ ಶಾಲೆಗೆ ಚೆಕ್ ವಿತರಿಸಿದ ಮೊತ್ತ (2026-27 ನೇ ಸಾಲಿನಲ್ಲಿ)',XS.RHEAD)); put(h2,8,xc('ಒಟ್ಟು ಖರ್ಚು (h=e+f+g)',XS.RHEAD));
+      mc(h1,9,9,'ಉಳಿಕೆ (i=d-h)',XS.RHEAD,h2);
+      mc(lr,0,1,'a',XS.RTOT);
+      'bcdefghi'.split('').forEach((l,k) => put(lr,2+k,xc(l,XS.RTOT)));
+      mc(vr,0,1,uc.opening,XS.INPUT); put(vr,2,xc(uc.received,XS.INPUT)); put(vr,3,xc(uc.otherIn,XS.INPUT));
+      put(vr,4,xfm('SUM(A'+X+',C'+X+',D'+X+')',r2(uc.opening+uc.received+uc.otherIn),XS.RMONEY));
+      put(vr,5,xfm('B'+mv+'+E'+mv,food,XS.RMONEY)); put(vr,6,xfm('G'+mv,cyl,XS.RMONEY)); put(vr,7,xc(uc.otherOut,XS.INPUT));
+      put(vr,8,xfm('SUM(F'+X+':H'+X+')',uc.spent,XS.RMONEY)); put(vr,9,xfm('E'+X+'-I'+X,uc.remaining,XS.RMONEY));
+    }
+    H[h1] = 48; H[h2] = 75; H[lr] = 18; H[vr] = 22;
+    r = vr + 2;
+
+    if(!apf){ mc(r,0,9,'ಸೂಚನೆ : ಪಾತ್ರೆ ಪರಿಕರ ಖರೀದಿಸಿದ ಶಾಲೆಗಳ ಮುಖ್ಯ ಶಿಕ್ಷಕರು ಪ್ರತಿ ಮೊಟ್ಟೆ ಖರೀದಿ ಮತ್ತು ಸುಲಿಯಲು ಗರಿಷ್ಠ 5.50 ರೂ ಅಂತೆ ಖರ್ಚು ಹಾಕಲು ತಿಳಿಸಿದೆ.',XS.RHEAD); H[r]=36; r++; }
+    ['1. ಈ ತಿಂಗಳ ಫಲಾನುಭವಿಗಳ ಸಂಖ್ಯೆಗನುಗುಣವಾಗಿ ಮಾಡಿದ ಖರ್ಚು/ವೆಚ್ಚಗಳಿಗೆ ಖರೀದಿಸಮಿತಿಯ ಅನುಮೋದನೆಯನ್ನು ಪಡೆಯಬೇಕು.',
+     '2. ಕೆಟಿಟಿಪಿ ನಿಯಮಾನುಸಾರ ಚೆಕ್ ಮೂಲಕ ಹಣ ಸಂದಾಯ ಮಾಡುವುದು',
+     '3. ಚೆಕ್ ವಾರು ರಸೀದಿ ನಿರ್ವಹಣೆ ಮಾಡುವುದು.',
+     '4. ನಗದು ಪುಸ್ತಕ/ಲೆಡ್ಜರ್ ನಿರ್ವಹಣೆ ಮಾಡುವುದು.',
+     'ಮೇಲಿನ ಸೂಚನೆಗಳನ್ನು ಅನುಪಾಲನೆ ಮಾಡಿದೆ ಎಂದು ಧೃಢೀಕರಿಸಿದೆ'].forEach(tx => { put(r,0,xc(tx,XS.RBOLD)); r++; });
+    put(r,0,xc('ಸ್ಥಳ : '+SI.place,XS.RBOLD)); put(r,6,xc('ಮುಖ್ಯ ಶಿಕ್ಷಕರ ಸಹಿ ಮತ್ತು ಮೊಹರು',XS.RBOLD)); r++;
+    put(r,0,xc('ದಿನಾಂಕ : '+entryDateText('att'),XS.RBOLD)); r++;
+
+    const xml = xlSheetXml(rows, {widths:[7,16,12,14,14,20,14,20,16,18,26,10], merges:merges, rowHeights:H, landscape:true})
+                  .replace('orientation="landscape"','orientation="portrait"');
+    return {xml, printArea:'$A$1:$J$'+r};
+  }
+
+  const nm = (EN[mi] || 'MONTH');
+  const apfS = reportSheet('apf'), govS = reportSheet('govt');
+  const blob = xlWorkbookBlob([
+    {name:nm+'-APF',  xml:apfS.xml, printArea:apfS.printArea},
+    {name:nm+'-GOVT', xml:govS.xml, printArea:govS.printArea}
+  ]);
+  const namePart = (school || 'egg-banana-ledger').replace(/[^\w\u0C80-\u0CFF-]+/g, '_');
+  xlDownload(blob, `${namePart}_${nm}_UC_${yr || 'report'}.xlsx`);
+}
+
+
+function exportKsheeraReport(){
+  if(!state.days.length){ alert('ಮೊದಲು ತಿಂಗಳ ಪಟ್ಟಿ ತಯಾರಿಸಿ.'); return; }
+  if(state.currentMonth){ saveMonthData(state.currentMonth); }
+  const school = ($('schoolNameInput').value || '').trim();
+  const SI = schoolInfo();
+  const monthVal = state.currentMonth || $('monthInput').value || '';
+  const KN = ['ಜನವರಿ','ಫೆಬ್ರವರಿ','ಮಾರ್ಚ್','ಏಪ್ರಿಲ್','ಮೇ','ಜೂನ್','ಜುಲೈ','ಆಗಸ್ಟ್','ಸೆಪ್ಟೆಂಬರ್','ಅಕ್ಟೋಬರ್','ನವೆಂಬರ್','ಡಿಸೆಂಬರ್'];
+  const WD = ['ಭಾನುವಾರ','ಸೋಮವಾರ','ಮಂಗಳವಾರ','ಬುಧವಾರ','ಗುರುವಾರ','ಶುಕ್ರವಾರ','ಶನಿವಾರ'];
+  const mi = monthVal ? parseInt(monthVal.split('-')[1],10)-1 : -1;
+  const yr = monthVal ? parseInt(monthVal.split('-')[0],10) : '';
+  const mLabel = mi >= 0 ? KN[mi]+'-'+yr : '';
+  const wdOf = (d) => new Date(d.date + 'T00:00:00').getDay();
+  const all = state.days.filter(d => !d.holiday && d.meals && d.meals.ksheera);
+  const days = all;                                              // ಕ್ಷೀರಭಾಗ್ಯ ಟಿಕ್ ಇರುವ ದಿನಗಳು (ಶನಿವಾರ ಟಿಕ್ ಮಾಡಿದರೆ ಮಾತ್ರ)
+  const skipped = 0;
+  const n = days.length;
+  const cnt = (rec, keys) => keys.reduce((a,k) => { const v = rec[k] || {}; return a + (v.present != null ? v.present : (v.egg||0) + (v.banana||0)); }, 0);
+  const grpKeys = (g) => ATT_CLASSES.filter(c => c.group === g).map(c => c.key);
+  const cols = [
+    {h:'ಎಲ್.ಕೆ.ಜಿ', keys:grpKeys('lkg')}, {h:'ಯು.ಕೆ.ಜಿ', keys:grpKeys('ukg')},
+    {h:'1 ರಿಂದ 5', keys:grpKeys('g15')}, {h:'6 ರಿಂದ 8', keys:grpKeys('g67')}, {h:'9 ರಿಂದ 10', keys:[]}];
+  if(days.some(d => cnt(state.attendance[d.date] || {}, grpKeys('others')) > 0)) cols.push({h:'ಇತರೆ', keys:grpKeys('others')});
+  const g = cols.length, tc = 3 + g, lc = tc + 1, rc = lc + 2;     // ಒಟ್ಟು ಕಾಲಮ್, ಲೀಟರ್ ಕಾಲಮ್, ದರ ಕಾಲಮ್
+  const L = (i) => String.fromCharCode(65 + i), RATE = '$' + L(rc) + '$8';
+  const rows = [], merges = [], H = {7:48};
+  const put = (r,c,cell) => { rows[r] = rows[r] || []; rows[r][c] = cell; };
+  const mc = (r,c1,c2,v,s) => { for(let j=c1;j<=c2;j++) put(r,j,(j===c1)?xc(v,s):xc(null,s)); if(c2>c1) merges.push(xlRange(r,c1,r,c2)); };
+  mc(0,0,lc,'ಜಿಲ್ಲಾ ಪಂಚಾಯತ ಧಾರವಾಡ',XS.RHEAD); H[0]=22;
+  mc(1,0,lc,'ಅಕ್ಷರ ದಾಸೋಹ ವಿಭಾಗ ತಾಲೂಕ ಪಂಚಾಯತ ಹುಬ್ಬಳ್ಳಿ',XS.RHEAD); H[1]=22;
+  mc(2,0,lc,'ಕ್ಷೀರಭಾಗ್ಯ ಯೋಜನೆ - ಹಾಲು ವಿತರಣೆಯ ವರದಿ',XS.RHEAD); H[2]=26;
+  put(3,0,xc('ತಿಂಗಳು:',XS.RBOLD)); put(3,2,xc(mLabel,XS.RBOLD));
+  put(4,0,xc('ಶಾಲೆಯ ಹೆಸರು:',XS.RBOLD)); put(4,2,xc(school,XS.RBOLD));
+  mc(5,0,lc,'(ಕ್ಷೀರಭಾಗ್ಯ ಟಿಕ್ ಮಾಡಿದ ದಿನಗಳನ್ನು ಮಾತ್ರ ಲೆಕ್ಕಹಾಕಲಾಗಿದೆ)',XS.RBOLD);
+  mc(6,0,lc,'ಮುಖ್ಯ ಶಿಕ್ಷಕರು: '+SI.head+'   |   ಮೊಬೈಲ್: '+SI.mobile+'   |   ಡೈಸ್ ಕೋಡ್: '+SI.dise+'   |   ಕ್ಲಸ್ಟರ್: '+SI.cluster,XS.RBOLD);
+  ['ಕ್ರ.ಸಂ','ದಿನಾಂಕ','ವಾರ'].forEach((t,c) => put(7,c,xc(t,XS.RHEAD)));
+  cols.forEach((c,i) => put(7,3+i,xc(c.h,XS.RHEAD)));
+  put(7,tc,xc('ಒಟ್ಟು ಮಕ್ಕಳು',XS.RHEAD)); put(7,lc,xc('ಹಾಲು (ಲೀಟರ್)',XS.RHEAD));
+  put(7,rc-1,xc('ಹಾಲು (ಮಿ.ಲೀ. / ಮಗು)',XS.LEFT)); put(7,rc,xc(150,XS.INPUT));
+  const colSum = cols.map(() => 0); let sum = 0;
+  days.forEach((d,i) => {
+    const R = 9 + i, r = R - 1, rec = state.attendance[d.date] || {};
+    put(r,0,xc(i+1,XS.RCELL)); put(r,1,xc(fmtDate(d.date),XS.RCELL)); put(r,2,xc(WD[wdOf(d)],XS.RCELL));
+    let tot = 0;
+    cols.forEach((c,k) => { const v = cnt(rec, c.keys); colSum[k] += v; tot += v; put(r,3+k,xc(v,XS.RCELL)); });
+    sum += tot;
+    put(r,tc,xfm('SUM('+L(3)+R+':'+L(tc-1)+R+')',tot,XS.RCELL));
+    put(r,lc,xfm(L(tc)+R+'*'+RATE+'/1000',tot*150/1000,XS.RMONEY)); H[r]=21;
+  });
+  const t = 8 + n, last = 8 + n;
+  mc(t,0,2,'ಒಟ್ಟು',XS.RTOT);
+  cols.forEach((c,k) => put(t,3+k, n ? xfm('SUM('+L(3+k)+'9:'+L(3+k)+last+')',colSum[k],XS.RTOT) : xc(0,XS.RTOT)));
+  put(t,tc, n ? xfm('SUM('+L(tc)+'9:'+L(tc)+last+')',sum,XS.RTOT) : xc(0,XS.RTOT));
+  put(t,lc, n ? xfm('SUM('+L(lc)+'9:'+L(lc)+last+')',sum*150/1000,XS.RTOTMONEY) : xc(0,XS.RTOTMONEY)); H[t]=22;
+  put(t+2,0,xc('ಒಟ್ಟು ದಿನಗಳು: '+n,XS.RBOLD));
+  put(t+4,0,xc('ಸ್ಥಳ : '+SI.place,XS.RBOLD)); put(t+4,tc-1,xc('ಮುಖ್ಯ ಶಿಕ್ಷಕರ ಸಹಿ ಮತ್ತು ಮೊಹರು',XS.RBOLD));
+  put(t+5,0,xc('ದಿನಾಂಕ : '+entryDateText('ksheera'),XS.RBOLD));
+  const widths = [8,16,16].concat(cols.map(() => 13), [14,14,3,22,10]);
+  const xml = xlSheetXml(rows,{widths:widths,merges:merges,rowHeights:H,landscape:true}).replace('orientation="landscape"','orientation="portrait"');
+  const blob = xlWorkbookBlob([{name:'KSHIRABHAGYA', xml:xml, printArea:'$A$1:$'+L(lc)+'$'+(t+6)}]);
+  const namePart = (school || 'kshirabhagya').replace(/[^\w\u0C80-\u0CFF-]+/g,'_');
+  xlDownload(blob, `${namePart}_KSHIRABHAGYA_${mLabel || 'report'}.xlsx`);
+}
+
+function exportBisiyootaReport(){
+  if(!state.days.length){ alert('ಮೊದಲು ತಿಂಗಳ ಪಟ್ಟಿ ತಯಾರಿಸಿ.'); return; }
+  if(state.currentMonth){ saveMonthData(state.currentMonth); }
+  const school = ($('schoolNameInput').value || '').trim();
+  const SI = schoolInfo();
+  const monthVal = state.currentMonth || $('monthInput').value || '';
+  const KN = ['ಜನವರಿ','ಫೆಬ್ರವರಿ','ಮಾರ್ಚ್','ಏಪ್ರಿಲ್','ಮೇ','ಜೂನ್','ಜುಲೈ','ಆಗಸ್ಟ್','ಸೆಪ್ಟೆಂಬರ್','ಅಕ್ಟೋಬರ್','ನವೆಂಬರ್','ಡಿಸೆಂಬರ್'];
+  const WD = ['ಭಾನುವಾರ','ಸೋಮವಾರ','ಮಂಗಳವಾರ','ಬುಧವಾರ','ಗುರುವಾರ','ಶುಕ್ರವಾರ','ಶನಿವಾರ'];
+  const mi = monthVal ? parseInt(monthVal.split('-')[1],10)-1 : -1;
+  const yr = monthVal ? parseInt(monthVal.split('-')[0],10) : '';
+  const mLabel = mi >= 0 ? KN[mi]+'-'+yr : '';
+  const wdOf = (d) => new Date(d.date + 'T00:00:00').getDay();
+  const days = state.days.filter(d => !d.holiday && d.meals && d.meals.bisi);   // ಬಿಸಿಯೂಟ ನೀಡಿದ ದಿನಗಳು (ಶನಿವಾರ/ಭಾನುವಾರ ಸೇರಿ)
+  const n = days.length;
+  const cnt = (rec, keys) => keys.reduce((a,k) => { const v = rec[k] || {}; return a + (v.present != null ? v.present : (v.egg||0) + (v.banana||0)); }, 0);
+  const grpKeys = (g) => ATT_CLASSES.filter(c => c.group === g).map(c => c.key);
+  const cols = [
+    {h:'ಎಲ್.ಕೆ.ಜಿ', keys:grpKeys('lkg')}, {h:'ಯು.ಕೆ.ಜಿ', keys:grpKeys('ukg')},
+    {h:'1 ರಿಂದ 5', keys:grpKeys('g15')}, {h:'6 ರಿಂದ 8', keys:grpKeys('g67')}, {h:'9 ರಿಂದ 10', keys:[]}];
+  if(days.some(d => cnt(state.attendance[d.date] || {}, grpKeys('others')) > 0)) cols.push({h:'ಇತರೆ', keys:grpKeys('others')});
+  const tc = 3 + cols.length;
+  const L = (i) => String.fromCharCode(65 + i);
+  const rows = [], merges = [], H = {7:36};
+  const put = (r,c,cell) => { rows[r] = rows[r] || []; rows[r][c] = cell; };
+  const mc = (r,c1,c2,v,s) => { for(let j=c1;j<=c2;j++) put(r,j,(j===c1)?xc(v,s):xc(null,s)); if(c2>c1) merges.push(xlRange(r,c1,r,c2)); };
+  mc(0,0,tc,'ಜಿಲ್ಲಾ ಪಂಚಾಯತ ಧಾರವಾಡ',XS.RHEAD); H[0]=22;
+  mc(1,0,tc,'ಅಕ್ಷರ ದಾಸೋಹ ವಿಭಾಗ ತಾಲೂಕ ಪಂಚಾಯತ ಹುಬ್ಬಳ್ಳಿ',XS.RHEAD); H[1]=22;
+  mc(2,0,tc,'ಬಿಸಿಯೂಟ - ವಿಭಾಗವಾರು ಮಕ್ಕಳ ಸಂಖ್ಯೆಯ ವರದಿ',XS.RHEAD); H[2]=26;
+  put(3,0,xc('ತಿಂಗಳು:',XS.RBOLD)); put(3,2,xc(mLabel,XS.RBOLD));
+  put(4,0,xc('ಶಾಲೆಯ ಹೆಸರು:',XS.RBOLD)); put(4,2,xc(school,XS.RBOLD));
+  mc(5,0,tc,'(ಬಿಸಿಯೂಟ ನೀಡಿದ ಎಲ್ಲ ದಿನಗಳನ್ನು ಲೆಕ್ಕಹಾಕಲಾಗಿದೆ)',XS.RBOLD);
+  mc(6,0,tc,'ಮುಖ್ಯ ಶಿಕ್ಷಕರು: '+SI.head+'   |   ಮೊಬೈಲ್: '+SI.mobile+'   |   ಡೈಸ್ ಕೋಡ್: '+SI.dise+'   |   ಕ್ಲಸ್ಟರ್: '+SI.cluster,XS.RBOLD);
+  ['ಕ್ರ.ಸಂ','ದಿನಾಂಕ','ವಾರ'].forEach((t,c) => put(7,c,xc(t,XS.RHEAD)));
+  cols.forEach((c,i) => put(7,3+i,xc(c.h,XS.RHEAD)));
+  put(7,tc,xc('ಒಟ್ಟು ಮಕ್ಕಳು',XS.RHEAD));
+  const colSum = cols.map(() => 0); let sum = 0;
+  days.forEach((d,i) => {
+    const R = 9 + i, r = R - 1, rec = state.attendance[d.date] || {};
+    put(r,0,xc(i+1,XS.RCELL)); put(r,1,xc(fmtDate(d.date),XS.RCELL)); put(r,2,xc(WD[wdOf(d)],XS.RCELL));
+    let tot = 0;
+    cols.forEach((c,k) => { const v = cnt(rec, c.keys); colSum[k] += v; tot += v; put(r,3+k,xc(v,XS.RCELL)); });
+    sum += tot; put(r,tc,xfm('SUM('+L(3)+R+':'+L(tc-1)+R+')',tot,XS.RCELL)); H[r]=21;
+  });
+  const t = 8 + n;
+  mc(t,0,2,'ಒಟ್ಟು',XS.RTOT);
+  cols.forEach((c,k) => put(t,3+k, n ? xfm('SUM('+L(3+k)+'9:'+L(3+k)+t+')',colSum[k],XS.RTOT) : xc(0,XS.RTOT)));
+  put(t,tc, n ? xfm('SUM('+L(tc)+'9:'+L(tc)+t+')',sum,XS.RTOT) : xc(0,XS.RTOT)); H[t]=22;
+  put(t+2,0,xc('ಬಿಸಿಯೂಟ ನೀಡಿದ ಒಟ್ಟು ದಿನಗಳು: '+n,XS.RBOLD));
+  put(t+4,0,xc('ಸ್ಥಳ : '+SI.place,XS.RBOLD)); put(t+4,tc-2,xc('ಮುಖ್ಯ ಶಿಕ್ಷಕರ ಸಹಿ ಮತ್ತು ಮೊಹರು',XS.RBOLD));
+  put(t+5,0,xc('ದಿನಾಂಕ : '+entryDateText('bisi'),XS.RBOLD));
+  const xml = xlSheetXml(rows,{widths:[8,16,16].concat(cols.map(() => 13),[14]),merges:merges,rowHeights:H,landscape:true}).replace('orientation="landscape"','orientation="portrait"');
+  const blob = xlWorkbookBlob([{name:'BISIYOOTA', xml:xml, printArea:'$A$1:$'+L(tc)+'$'+(t+6)}]);
+  const namePart = (school || 'bisiyoota').replace(/[^\w\u0C80-\u0CFF-]+/g,'_');
+  xlDownload(blob, `${namePart}_BISIYOOTA_${mLabel || 'report'}.xlsx`);
+}
+
+/* ================= ಶಿಕ್ಷಕರ ಫಾರ್ಮ್ (ಶಾಲಾ MDM ವರದಿ) ನಿಂದ ಮಾಹಿತಿ ತರಿಸುವುದು =================
+   ಫಾರ್ಮ್ ಸಲ್ಲಿಸಿದ ಮಾಹಿತಿ (ದಿನಾಂಕ, ತರಗತಿ, ದಾಖಲಾತಿ, ಹಾಜರಾತಿ, ಮೊಟ್ಟೆ, ಬಾಳೆ) Google Sheet ನಲ್ಲಿ
+   ಉಳಿಯುತ್ತದೆ. ಈ ಬಟನ್ ಅದನ್ನು ಮೇಲಿನ Google Sheet ನಿಂದ ತಂದು, ತೆರೆದಿರುವ ತಿಂಗಳ
+   "ತರಗತಿವಾರು ಹಾಜರಾತಿ" ಯಲ್ಲಿ ತುಂಬುತ್ತದೆ. ಹಾಜರಾತಿ/ದಾಖಲಾತಿ ಸಂಖ್ಯೆಗಳನ್ನೂ ಉಳಿಸುತ್ತದೆ —
+   APF/GOVT ವರದಿಯ "ವಿತರಿಸಿದ ದಿನದ ಹಾಜರಾತಿ" ಕಾಲಮ್‌ನಲ್ಲಿ ನಿಜವಾದ ಹಾಜರಾತಿ ಬರುತ್ತದೆ. */
+// ಮೂಲ 1 (ಮೊದಲ ಆಯ್ಕೆ): ಫಾರ್ಮ್ ಬರೆಯುವ Google Sheet ನ "MDM_Reports" ಟ್ಯಾಬ್ ಅನ್ನು ನೇರವಾಗಿ ಓದುವುದು
+//   (ಶೀಟ್ "ಲಿಂಕ್ ಇರುವ ಯಾರಿಗಾದರೂ ವೀಕ್ಷಣೆ" ಎಂದು ಹಂಚಿಕೆಯಾಗಿರಬೇಕು — Apps Script ಬದಲಾವಣೆ ಬೇಕಿಲ್ಲ).
+const FORM_SHEET_ID  = "1HmqfZnUDESDA9ULP6zhMAugcKaXRoSr1sdoKFvWWXbY";
+const FORM_SHEET_TAB = "MDM_Reports";
+// ಹೊಸ Apps Script ನ "Web app" /exec ಲಿಂಕ್ ಇಲ್ಲಿ ಹಾಕಿ (Deploy → Manage deployments). ಶೀಟ್ ಹಂಚಿಕೆ ಮಾಡದಿದ್ದರೂ ಇದರಿಂದ ಮಾಹಿತಿ ಬರುತ್ತದೆ.
+const FORM_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzT4zX3BJlCQdZrHu3n7N6VAvgi3sEYjBv07Q7rpZV3bVPvIRdpNnZ8C9RNcdYmmbUk/exec";
+
+function formClassKey(v){
+  const s = String(v == null ? '' : v).trim().toUpperCase().replace(/\s+/g,'');
+  if(s === 'LKG' || s === 'ಎಲ್.ಕೆ.ಜಿ') return 'lkg';
+  if(s === 'UKG' || s === 'ಯು.ಕೆ.ಜಿ') return 'ukg';
+  const m = s.match(/^([1-7])(?:\.0+)?$/);
+  return m ? 'c' + m[1] : null;
+}
+
+function formDate(v){
+  if(v == null) return null;
+  const s = String(v).trim();
+  if(/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  if(/^\d{4}-\d{2}-\d{2}T/.test(s)){                       // Sheet ನ Date ಮೌಲ್ಯ ISO ರೂಪದಲ್ಲಿ ಬಂದರೆ — ಸ್ಥಳೀಯ ದಿನಾಂಕಕ್ಕೆ
+    const d = new Date(s);
+    if(isNaN(d)) return null;
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  }
+  const m = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);   // ದಿನ/ತಿಂಗಳು/ವರ್ಷ
+  if(m) return m[3] + '-' + m[2].padStart(2,'0') + '-' + m[1].padStart(2,'0');
+  return null;
+}
+
+function formPick(row, names){
+  const keys = Object.keys(row);
+  for(const n of names){
+    const k = keys.find(k => k.trim().toLowerCase() === n);
+    if(k !== undefined) return row[k];
+  }
+  for(const n of names){
+    const k = keys.find(k => k.trim().toLowerCase().includes(n));
+    if(k !== undefined) return row[k];
+  }
+  return undefined;
+}
+const formNum = (v) => Math.max(0, parseInt(v, 10) || 0);
+const formNumOrNull = (v) => (v === undefined || v === null || String(v).trim() === '') ? null : formNum(v);
+
+// rows → ತೆರೆದಿರುವ ತಿಂಗಳಿಗೆ ಅನ್ವಯಿಸಬೇಕಾದ ಬದಲಾವಣೆಗಳ ಪಟ್ಟಿ (ಇನ್ನೂ ಬದಲಿಸುವುದಿಲ್ಲ)
+function planFormImport(rows){
+  const updates = new Map();                               // "ದಿನಾಂಕ|ತರಗತಿ" → ನಮೂದು (ಒಂದೇ ದಿನಾಂಕ+ತರಗತಿ ಹಲವು ಸಾಲು ಇದ್ದರೆ ಕೂಡಿಸಲಾಗುತ್ತದೆ)
+  const info = {updates:[], overwrites:0, holiday:0, notInList:0, badClass:0, badRow:0, missingDays:[]};
+  rows.forEach(row => {
+    if(!row || typeof row !== 'object') { info.badRow++; return; }
+    const date = formDate(formPick(row, ['date','ದಿನಾಂಕ']));
+    if(!date){ info.badRow++; return; }
+    if(!date.startsWith(state.currentMonth)) return;       // ಬೇರೆ ತಿಂಗಳ ಸಾಲುಗಳನ್ನು ಬಿಡಿ
+    const day = state.days.find(d => d.date === date);
+    if(!day){ info.notInList++; return; }
+    if(day.holiday){ info.holiday++; return; }
+    const key = formClassKey(formPick(row, ['class','ತರಗತಿ']));
+    if(!key){ info.badClass++; return; }
+    // ಒಂದೇ ದಿನಾಂಕ + ಒಂದೇ ತರಗತಿಗೆ ಹಲವು ಸಾಲುಗಳು ಬಂದರೆ (ಉದಾ: ಕನ್ನಡ ಮತ್ತು ಇಂಗ್ಲಿಷ್ ಮಾಧ್ಯಮ) — ಎಲ್ಲವನ್ನೂ ಕೂಡಿಸಲಾಗುತ್ತದೆ
+    const add = (a, b) => (a == null && b == null) ? null : (a || 0) + (b || 0);
+    const cur2 = {
+      date, key,
+      egg: formNum(formPick(row, ['egg','ಮೊಟ್ಟೆ'])),
+      banana: formNum(formPick(row, ['banana','ಬಾಳೆ'])),
+      present: formNumOrNull(formPick(row, ['attendance','ಹಾಜರಾತಿ'])),
+      enrolled: formNumOrNull(formPick(row, ['enrollment','ದಾಖಲಾತಿ'])),
+      rowsCount: 1
+    };
+    const k2 = date + '|' + key, prev = updates.get(k2);
+    if(prev){
+      cur2.egg += prev.egg; cur2.banana += prev.banana;
+      cur2.present = add(prev.present, cur2.present);
+      cur2.enrolled = add(prev.enrolled, cur2.enrolled);
+      cur2.rowsCount = prev.rowsCount + 1;
+    }
+    updates.set(k2, cur2);
+  });
+  info.updates = [...updates.values()];
+  const perDay = {};
+  info.updates.forEach(u => {
+    perDay[u.date] = (perDay[u.date] || 0) + 1;
+    const cur = (state.attendance[u.date] || {})[u.key];
+    if(cur && ((cur.egg||0) || (cur.banana||0)) && (cur.egg !== u.egg || cur.banana !== u.banana)) info.overwrites++;
+  });
+  const need = ATT_CLASSES.filter(c => c.key !== 'others').length;
+  info.missingDays = Object.keys(perDay).filter(dt => perDay[dt] < need).sort();
+  info.daysCount = Object.keys(perDay).length;
+  return info;
+}
+
+function applyFormImport(info){
+  info.updates.forEach(u => {
+    if(!state.attendance[u.date]) state.attendance[u.date] = {};
+    const rec = {egg:u.egg, banana:u.banana};
+    if(u.present != null) rec.present = u.present;
+    if(u.enrolled != null) rec.enrolled = u.enrolled;
+    state.attendance[u.date][u.key] = rec;
+  });
+  renderAll();
+  saveState();
+}
+
+// Google Sheets (gviz) ಉತ್ತರ → ಸಾಲುಗಳು {ಶೀರ್ಷಿಕೆ: ಮೌಲ್ಯ}
+function gvizCell(c){
+  if(!c || c.v == null) return '';
+  const v = c.v;
+  if(typeof v === 'string'){
+    const m = v.match(/^Date\((\d+),(\d+),(\d+)/);           // ತಿಂಗಳು 0 ರಿಂದ ಶುರು
+    if(m) return m[1] + '-' + String(+m[2] + 1).padStart(2,'0') + '-' + String(+m[3]).padStart(2,'0');
+  }
+  return v;
+}
+async function fetchRowsFromSheet(){
+  const url = 'https://docs.google.com/spreadsheets/d/' + FORM_SHEET_ID + '/gviz/tq?tqx=out:json&headers=1&sheet=' + encodeURIComponent(FORM_SHEET_TAB);
+  const res = await fetch(url);
+  if(!res.ok) throw new Error('HTTP ' + res.status);
+  const txt = await res.text();
+  const m = txt.match(/setResponse\(([\s\S]*)\)\s*;?\s*$/);
+  if(!m) throw new Error('not a sheet response');
+  const obj = JSON.parse(m[1]);
+  if(obj.status !== 'ok' || !obj.table) throw new Error('sheet status ' + obj.status);
+  const cols = obj.table.cols.map((c, i) => (c.label && String(c.label).trim()) || ('#' + (i + 1)));
+  return obj.table.rows.map(r => { const o = {}; cols.forEach((k, i) => { o[k] = gvizCell(r.c && r.c[i]); }); return o; });
+}
+async function fetchRowsFromScript(){
+  if(!FORM_SCRIPT_URL) throw new Error('FORM_SCRIPT_URL ಖಾಲಿ ಇದೆ');
+  const res = await fetch(FORM_SCRIPT_URL + '?action=list');
+  const data = await res.json();
+  const rows = Array.isArray(data) ? data : (data && data.rows);
+  if(!Array.isArray(rows)) throw new Error('script gave no rows');
+  return rows;
+}
+async function fetchFormRows(){
+  // 1) Apps Script (doGet ?action=list) — ಶೀಟ್ ಖಾಸಗಿಯಾಗಿದ್ದರೂ ಕೆಲಸ ಮಾಡುತ್ತದೆ
+  let e1 = null;
+  if(FORM_SCRIPT_URL){
+    try{ return await fetchRowsFromScript(); }catch(e){ e1 = e; }
+  }
+  // 2) ಪರ್ಯಾಯ: ಶೀಟ್ ನೇರವಾಗಿ (ಶೀಟ್ "ಲಿಂಕ್ ಇರುವ ಎಲ್ಲರಿಗೂ ವೀಕ್ಷಣೆ" ಇರಬೇಕು)
+  try{ return await fetchRowsFromSheet(); }
+  catch(e2){ throw new Error((e1 ? 'Script: ' + e1.message + ' | ' : '') + 'Sheet: ' + e2.message); }
+}
+// ಅಗತ್ಯ ಶೀರ್ಷಿಕೆಗಳು ಇಲ್ಲದಿದ್ದರೆ ಊಹೆ ಮಾಡದೆ ನಿಲ್ಲಿಸುವುದು (ತಪ್ಪು ಸಂಖ್ಯೆ ವರದಿಗೆ ಹೋಗದಂತೆ)
+function formMissingColumns(rows){
+  const sample = rows.find(r => r && typeof r === 'object') || {};
+  const need = {date:['date','ದಿನಾಂಕ'], class:['class','ತರಗತಿ'], egg:['egg','ಮೊಟ್ಟೆ'], banana:['banana','ಬಾಳೆ']};
+  return {missing: Object.keys(need).filter(k => formPick(sample, need[k]) === undefined), found: Object.keys(sample)};
+}
+
+async function pullFromForm(){
+  const box = $('pullStatus'), btn = $('pullFormBtn');
+  const say = (msg, isErr) => { box.style.display = 'block'; box.style.borderLeftColor = isErr ? '#B23A2E' : ''; box.textContent = msg; };
+  if(!state.days.length || !state.currentMonth){ alert('ಮೊದಲು ತಿಂಗಳ ಪಟ್ಟಿ ತಯಾರಿಸಿ.'); return; }
+  if(!navigator.onLine){ say('ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕವಿಲ್ಲ. ನೆಟ್‌ವರ್ಕ್ ಇರುವಾಗ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.', true); return; }
+  btn.disabled = true; say('ಫಾರ್ಮ್ ಮಾಹಿತಿ ತರಿಸಲಾಗುತ್ತಿದೆ...');
+  let rows;
+  try{
+    rows = await fetchFormRows();
+  }catch(err){
+    btn.disabled = false;
+    say('ಮಾಹಿತಿ ತರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. Apps Script /exec ಲಿಂಕ್ ಹಾಕಿದೆಯೇ, ಅಥವಾ Google Sheet ಅನ್ನು "ಲಿಂಕ್ ಇರುವ ಯಾರಾದರೂ ವೀಕ್ಷಿಸಬಹುದು" ಎಂದು ಹಂಚಿಕೆ ಮಾಡಿದೆಯೇ ಮತ್ತು ನೆಟ್‌ವರ್ಕ್ ಇದೆಯೇ ಎಂದು ಪರಿಶೀಲಿಸಿ.\nದೋಷ: ' + (err && err.message ? err.message : err), true);
+    return;
+  }
+  btn.disabled = false;
+  if(!rows.length){ say('ಫಾರ್ಮ್ ಶೀಟ್‌ನಲ್ಲಿ ಇನ್ನೂ ಯಾವ ವರದಿಯೂ ಇಲ್ಲ.'); return; }
+  const chk = formMissingColumns(rows);
+  if(chk.missing.length){
+    say('ಶೀಟ್‌ನ ಶೀರ್ಷಿಕೆಗಳು ಗುರುತಿಸಲಾಗಲಿಲ್ಲ (ಸಿಗದವು: ' + chk.missing.join(', ') + '). ಸಿಕ್ಕ ಶೀರ್ಷಿಕೆಗಳು: ' + chk.found.join(', ') +
+        '. ಮೊದಲ ಸಾಲಿನಲ್ಲಿ date, class, enrollment, attendance, egg, banana ಶೀರ್ಷಿಕೆಗಳು ಇರಬೇಕು.', true);
+    return;
+  }
+  const info = planFormImport(rows);
+  if(!info.updates.length){
+    say('ಈ ತಿಂಗಳಿಗೆ (' + state.currentMonth + ') ಹೊಂದುವ ಹೊಸ ವರದಿಗಳು ಫಾರ್ಮ್‌ನಲ್ಲಿ ಸಿಗಲಿಲ್ಲ.' +
+        (info.holiday ? '\n• ರಜೆ ಎಂದು ಗುರುತಿಸಿದ ದಿನಗಳ ' + info.holiday + ' ವರದಿಗಳನ್ನು ಬಿಡಲಾಗಿದೆ.' : ''));
+    return;
+  }
+  if(info.overwrites > 0 &&
+     !confirm(info.overwrites + ' ನಮೂದುಗಳಲ್ಲಿ ಈಗಾಗಲೇ ಬರೆದಿರುವ ಮೊಟ್ಟೆ/ಬಾಳೆ ಸಂಖ್ಯೆಗಳು ಫಾರ್ಮ್‌ನ ಸಂಖ್ಯೆಗಳಿಂದ ಬದಲಾಗುತ್ತವೆ. ಮುಂದುವರಿಸಬೇಕೇ?')){
+    say('ರದ್ದುಗೊಳಿಸಲಾಗಿದೆ — ಯಾವುದೇ ಬದಲಾವಣೆ ಆಗಿಲ್ಲ.');
+    return;
+  }
+  applyFormImport(info);
+  const fmt = (dt) => fmtDate(dt).slice(0,5);
+  const notes = [];
+  if(info.missingDays.length) notes.push('• ಕೆಲವು ತರಗತಿಗಳ ವರದಿ ಬರದ ದಿನಗಳು: ' + info.missingDays.slice(0,8).map(fmt).join(', ') + (info.missingDays.length > 8 ? ' …' : ''));
+  if(info.holiday) notes.push('• ರಜೆ ಎಂದು ಗುರುತಿಸಿದ ದಿನಗಳ ' + info.holiday + ' ವರದಿಗಳನ್ನು ಬಿಡಲಾಗಿದೆ.');
+  if(info.notInList) notes.push('• ತಿಂಗಳ ಪಟ್ಟಿಯಲ್ಲಿ ಇಲ್ಲದ ದಿನಾಂಕದ ' + info.notInList + ' ವರದಿಗಳನ್ನು ಬಿಡಲಾಗಿದೆ.');
+  if(info.badClass) notes.push('• ತರಗತಿ ಗುರುತಿಸಲಾಗದ ' + info.badClass + ' ಸಾಲುಗಳನ್ನು ಬಿಡಲಾಗಿದೆ.');
+  if(info.badRow) notes.push('• ದಿನಾಂಕ ಓದಲಾಗದ ' + info.badRow + ' ಸಾಲುಗಳನ್ನು ಬಿಡಲಾಗಿದೆ.');
+  say('✔ ' + info.daysCount + ' ದಿನಗಳ ' + info.updates.length + ' ತರಗತಿ ವರದಿಗಳನ್ನು ತರಲಾಯಿತು.' + (notes.length ? '\n' + notes.join('\n') : ''));
+}
+function importAllData(file){
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const data = JSON.parse(reader.result);
+      if(!data || typeof data !== 'object' || !data.months){
+        alert('ಇದು ಸರಿಯಾದ ಬ್ಯಾಕಪ್ ಫೈಲ್ ಅಲ್ಲ.');
+        return;
+      }
+      if(!confirm('ಈ ಫೈಲ್‌ನಲ್ಲಿರುವ ಎಲ್ಲಾ ತಿಂಗಳುಗಳ ಡೇಟಾವನ್ನು ಈಗ ಇರುವ ಡೇಟಾದ ಮೇಲೆ ಬರೆಯಲಾಗುತ್ತದೆ (ಒಂದೇ ತಿಂಗಳಿಗೆ). ಮುಂದುವರಿಸಬೇಕೆ?')) return;
+
+      // Restore meta.
+      if(data.meta){
+        try{ localStorage.setItem(META_KEY, JSON.stringify(data.meta)); }catch(e){}
+      }
+
+      // Restore each month's data and rebuild the months registry.
+      const importedMonths = Object.keys(data.months);
+      importedMonths.forEach(m => {
+        try{ localStorage.setItem(monthStorageKey(m), JSON.stringify(data.months[m])); }catch(e){}
+      });
+      const allMonths = Array.from(new Set([...getSavedMonths(), ...importedMonths])).sort();
+      try{ localStorage.setItem(MONTHS_KEY, JSON.stringify(allMonths)); }catch(e){}
+
+      // Reload the app state from storage so the screen reflects the import.
+      loadState();
+      renderAll();
+      alert('ಇಂಪೋರ್ಟ್ ಯಶಸ್ವಿಯಾಗಿದೆ.');
+    }catch(e){
+      console.warn('ಇಂಪೋರ್ಟ್ ವಿಫಲವಾಗಿದೆ:', e);
+      alert('ಫೈಲ್ ಓದಲು ಆಗಲಿಲ್ಲ. ಇದು ಸರಿಯಾದ JSON ಫೈಲ್ ಎಂದು ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ.');
+    }
+  };
+  reader.readAsText(file);
+}
+
+
+/* ================= PDF ಡೌನ್‌ಲೋಡ್ (ತರಗತಿವಾರು ಹಾಜರಾತಿ ಮತ್ತು APF / GOVT ವರದಿ) =================
+   ಎಕ್ಸೆಲ್ ವರದಿ ತಯಾರಿಸುವ ಅದೇ ಕೋಡ್ ಬಳಸಿ ಶೀಟ್‌ಗಳನ್ನು ಹಿಡಿದು, ಅದೇ ರೂಪದ ಕೋಷ್ಟಕವಾಗಿ ತೋರಿಸಿ
+   PDF ಮಾಡುತ್ತದೆ (A4; ಪ್ರತಿ ಶೀಟ್ ಪ್ರತ್ಯೇಕ ಪುಟ). ಇಂಟರ್ನೆಟ್ ಇಲ್ಲದೆ PDF ಲೈಬ್ರರಿ ಸಿಗದಿದ್ದರೆ
+   ಪ್ರಿಂಟ್ ವಿಂಡೋ ತೆರೆಯುತ್ತದೆ — ಅಲ್ಲಿ "Save as PDF" ಆಯ್ಕೆ ಮಾಡಿ. */
+const PDF_B = 'border:1px solid #888;';
+const PDF_CELL_CSS = {
+  0:'text-align:left;font-weight:bold;',
+  1:PDF_B+'text-align:center;font-weight:bold;background:#DCE9E4;white-space:normal;',
+  2:PDF_B+'text-align:center;font-weight:bold;',
+  3:PDF_B+'text-align:left;font-weight:bold;',
+  4:PDF_B+'text-align:center;font-weight:bold;background:#F2EFE3;',
+  5:PDF_B+'text-align:center;color:#B23A2E;background:#F6DAD6;',
+  6:'text-align:left;font-weight:bold;font-size:14pt;color:#1F423A;',
+  7:PDF_B+'text-align:center;font-weight:bold;',
+  8:PDF_B+'text-align:center;font-weight:bold;background:#F2EFE3;',
+  9:PDF_B+'text-align:left;font-weight:bold;background:#F2EFE3;',
+  10:'text-align:left;font-weight:bold;font-size:12pt;color:#1F423A;',
+  11:'text-align:left;font-style:italic;font-size:10pt;color:#8A8171;',
+  12:PDF_B+'text-align:center;font-weight:bold;background:#FFF2CC;',
+  13:PDF_B+'text-align:center;font-weight:bold;font-size:12pt;white-space:normal;',
+  14:PDF_B+'text-align:center;font-weight:bold;',
+  15:PDF_B+'text-align:center;font-weight:bold;',
+  16:PDF_B+'text-align:center;font-weight:bold;font-size:12pt;',
+  17:PDF_B+'text-align:center;font-weight:bold;font-size:12pt;',
+  18:'text-align:left;font-weight:bold;font-size:12pt;',
+  19:PDF_B+'text-align:center;font-weight:bold;',
+  20:PDF_B+'text-align:center;font-weight:bold;background:#F2EFE3;',
+  21:PDF_B+'text-align:center;font-weight:bold;background:#FFF2CC;'
+};
+function pdfFmt(v, st){
+  if(typeof v !== 'number') return v;
+  if(st === 7 || st === 8 || st === 12) return '₹' + v.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2});
+  if(st === 15 || st === 17) return v.toFixed(2);
+  return String(Math.round(v*100)/100);
+}
+function pdfColIdx(ref){ const m = /^([A-Z]+)(\d+)$/.exec(ref); let c = 0; for(const ch of m[1]) c = c*26 + (ch.charCodeAt(0)-64); return {c:c-1, r:parseInt(m[2],10)-1}; }
+// ಒಂದು ಶೀಟ್ XML ಅನ್ನು HTML ಕೋಷ್ಟಕವಾಗಿ ಪರಿವರ್ತಿಸುತ್ತದೆ
+function pdfSheetToHtml(sh){
+  const doc = new DOMParser().parseFromString(sh.xml, 'application/xml');
+  const widths = []; [...doc.getElementsByTagName('col')].forEach(c => {
+    const a = parseInt(c.getAttribute('min'),10)-1, b = parseInt(c.getAttribute('max'),10)-1, w = parseFloat(c.getAttribute('width'));
+    for(let i=a;i<=b;i++) widths[i] = Math.round(w*7+5);
+  });
+  const cells = {}, heights = {}; let maxR = 0, maxC = 0;
+  [...doc.getElementsByTagName('row')].forEach(rw => {
+    const r = parseInt(rw.getAttribute('r'),10)-1;
+    if(rw.getAttribute('ht')) heights[r] = Math.round(parseFloat(rw.getAttribute('ht'))*1.334);
+    [...rw.getElementsByTagName('c')].forEach(ce => {
+      const {c} = pdfColIdx(ce.getAttribute('r'));
+      const st = parseInt(ce.getAttribute('s')||'0',10);
+      let v = null; const t = ce.getAttribute('t');
+      if(t === 'inlineStr'){ v = [...ce.getElementsByTagName('t')].map(x => x.textContent).join(''); }
+      else { const ve = ce.getElementsByTagName('v')[0]; if(ve){ v = (t === 'str') ? ve.textContent : parseFloat(ve.textContent); } }
+      cells[r+','+c] = {v, st};
+      if(r > maxR) maxR = r; if(c > maxC) maxC = c;
+    });
+  });
+  const merges = {}, covered = {};
+  [...doc.getElementsByTagName('mergeCell')].forEach(m => {
+    const [a,b] = m.getAttribute('ref').split(':'), A = pdfColIdx(a), B = pdfColIdx(b);
+    merges[A.r+','+A.c] = {rs:B.r-A.r+1, cs:B.c-A.c+1};
+    for(let r=A.r;r<=B.r;r++) for(let c=A.c;c<=B.c;c++) if(r!==A.r || c!==A.c) covered[r+','+c] = 1;
+    if(B.r > maxR) maxR = B.r; if(B.c > maxC) maxC = B.c;
+  });
+  // ಮುದ್ರಣ ವ್ಯಾಪ್ತಿ (ಉದಾ: $A$1:$J$40) ಇದ್ದರೆ ಅದರೊಳಗೆ ಮಾತ್ರ
+  if(sh.printArea){
+    const pm = /\$?([A-Z]+)\$?(\d+):\$?([A-Z]+)\$?(\d+)/.exec(sh.printArea);
+    if(pm){ maxC = pdfColIdx(pm[3]+'1').c; maxR = parseInt(pm[4],10)-1; }
+  }
+  let totalW = 0; const cg = [];
+  for(let c=0;c<=maxC;c++){ const w = widths[c] || 64; totalW += w; cg.push('<col style="width:'+w+'px">'); }
+  let h = '<table style="border-collapse:collapse;table-layout:fixed;width:'+totalW+'px;font-family:\'Noto Sans Kannada\',\'Nirmala UI\',Tunga,Calibri,Arial,sans-serif;font-size:10pt;background:#fff;color:#000;">' +
+          '<colgroup>'+cg.join('')+'</colgroup>';
+  for(let r=0;r<=maxR;r++){
+    h += '<tr style="height:'+(heights[r] || 22)+'px">';
+    for(let c=0;c<=maxC;c++){
+      const k = r+','+c; if(covered[k]) continue;
+      const ce = cells[k], mg = merges[k];
+      const span = (mg ? (mg.rs>1?' rowspan="'+mg.rs+'"':'') + (mg.cs>1?' colspan="'+mg.cs+'"':'') : '');
+      if(!ce){ h += '<td'+span+' style="border:0;background:transparent;padding:0"></td>'; continue; }
+      const txt = (ce.v == null) ? '' : pdfFmt(ce.v, ce.st);
+      const css = PDF_CELL_CSS[ce.st] || '';
+      const bordered = css.indexOf('border:') === 0;      // ಅಂಚಿಲ್ಲದ ಸೆಲ್‌ನ ಪಠ್ಯ ಪಕ್ಕದ ಖಾಲಿ ಸೆಲ್‌ಗಳಿಗೆ ಹರಿಯಬಹುದು (ಎಕ್ಸೆಲ್‌ನಂತೆ)
+      h += '<td'+span+' style="border:0;background:transparent;padding:1px 3px;vertical-align:middle;white-space:nowrap;overflow:'+(bordered?'hidden':'visible')+';'+css+'">' +
+           String(txt).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') + '</td>';
+    }
+    h += '</tr>';
+  }
+  h += '</table>';
+  const om = /orientation="(\w+)"/.exec(sh.xml);
+  return {html:h, width:totalW, orientation: om ? om[1] : 'portrait', name: sh.name};
+}
+function pdfLoadScript(src){
+  return new Promise((ok, fail) => {
+    const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => fail(new Error('load '+src));
+    document.head.appendChild(s);
+  });
+}
+async function pdfEnsureLibs(){
+  if(!window.html2canvas) await pdfLoadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+  if(!(window.jspdf && window.jspdf.jsPDF)) await pdfLoadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+}
+// ಪ್ರಿಂಟ್ ವಿಂಡೋ (ಪರ್ಯಾಯ): ಬ್ರೌಸರ್‌ನ "Save as PDF"
+function pdfPrintFallback(pages, title){
+  const w = window.open('', '_blank');
+  if(!w){ alert('PDF ತಯಾರಿಸಲು ಆಗಲಿಲ್ಲ. ಪಾಪ್‌ಅಪ್ ಅನುಮತಿಸಿ ಮತ್ತು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.'); return; }
+  const first = pages[0] ? pages[0].orientation : 'portrait';
+  w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>'+title+'</title><style>@page{size:A4 '+first+';margin:8mm}body{margin:0}.pg{page-break-after:always;zoom:var(--z)}</style></head><body>' +
+    pages.map(p => '<div class="pg" style="--z:'+Math.min(1, (p.orientation==='landscape'?1060:730)/p.width).toFixed(3)+'">'+p.html+'</div>').join('') +
+    '</body></html>');
+  w.document.close(); w.focus(); setTimeout(() => w.print(), 600);
+}
+async function exportReportPdf(exportFn, fallbackName){
+  // ಎಕ್ಸೆಲ್ ತಯಾರಿಕೆಯ ಕೋಡ್ ಅನ್ನು ಓಡಿಸಿ ಶೀಟ್‌ಗಳನ್ನು ಮಾತ್ರ ಹಿಡಿಯುವುದು (ಫೈಲ್ ಡೌನ್‌ಲೋಡ್ ಆಗುವುದಿಲ್ಲ)
+  const origW = xlWorkbookBlob, origD = xlDownload; let sheets = null, fname = '';
+  xlWorkbookBlob = function(sh){ sheets = sh; return origW(sh); };
+  xlDownload = function(b, n){ fname = n; };
+  try{ exportFn(); } catch(e){ console.error(e); alert('ವರದಿ ತಯಾರಿಸುವಾಗ ದೋಷ: ' + e.message); }
+  finally{ xlWorkbookBlob = origW; xlDownload = origD; }
+  if(!sheets) return;                                       // ತಿಂಗಳ ಪಟ್ಟಿ ಇಲ್ಲದಿದ್ದರೆ ಎಚ್ಚರಿಕೆ ಈಗಾಗಲೇ ತೋರಿಸಿದೆ
+  const pages = sheets.map(pdfSheetToHtml);
+  const pdfName = (fname || fallbackName + '.xlsx').replace(/\.xlsx$/i, '') + '.pdf';
+  const btns = [...document.querySelectorAll('#attPdfBtn,#apfGovtPdfBtn')]; btns.forEach(b => b.disabled = true);
+  let host = null;
+  try{
+    await pdfEnsureLibs();
+    const {jsPDF} = window.jspdf; let pdf = null;
+    host = document.createElement('div');
+    host.style.cssText = 'position:fixed;left:-20000px;top:0;background:#fff;';
+    document.body.appendChild(host);
+    for(let i=0;i<pages.length;i++){
+      const pg = pages[i], land = pg.orientation === 'landscape';
+      host.innerHTML = '<div style="display:inline-block;background:#fff;padding:6px">' + pg.html + '</div>';
+      const canvas = await html2canvas(host.firstChild, {scale:2, backgroundColor:'#ffffff', useCORS:true});
+      if(!pdf) pdf = new jsPDF({unit:'mm', format:'a4', orientation: land ? 'landscape' : 'portrait'});
+      else pdf.addPage('a4', land ? 'landscape' : 'portrait');
+      const PW = land ? 297 : 210, PH = land ? 210 : 297, M = 8, UW = PW - 2*M, UH = PH - 2*M;
+      const mmPerPx = UW / canvas.width;                       // ಅಗಲಕ್ಕೆ ಹೊಂದಿಸು
+      const totalMm = canvas.height * mmPerPx;
+      const scale = totalMm > UH ? UH / canvas.height : mmPerPx;   // ಎತ್ತರ ಹೆಚ್ಚಿದ್ದರೆ ಯಾವಾಗಲೂ ಒಂದೇ A4 ಪುಟಕ್ಕೆ ಕುಗ್ಗಿಸು
+      const sliceH = Math.floor(UH / scale);
+      for(let y=0, first=true; y < canvas.height; y += sliceH, first=false){
+        const hh = Math.min(sliceH, canvas.height - y);
+        const part = document.createElement('canvas'); part.width = canvas.width; part.height = hh;
+        part.getContext('2d').drawImage(canvas, 0, y, canvas.width, hh, 0, 0, canvas.width, hh);
+        if(!first) pdf.addPage('a4', land ? 'landscape' : 'portrait');
+        pdf.addImage(part.toDataURL('image/jpeg', 0.95), 'JPEG', M + Math.max(0, (UW - canvas.width*scale)/2), M, canvas.width*scale, hh*scale);
+      }
+    }
+    pdf.save(pdfName);
+  }catch(e){
+    console.warn('PDF ಲೈಬ್ರರಿ ಸಿಗಲಿಲ್ಲ, ಪ್ರಿಂಟ್ ವಿಂಡೋ ಬಳಸುತ್ತಿದೆ:', e);
+    alert('ನೇರ PDF ಡೌನ್‌ಲೋಡ್ ಆಗಲಿಲ್ಲ (ಇಂಟರ್ನೆಟ್ ಬೇಕು). ತೆರೆಯುವ ಪ್ರಿಂಟ್ ವಿಂಡೋದಲ್ಲಿ "Save as PDF" ಆಯ್ಕೆ ಮಾಡಿ.');
+    pdfPrintFallback(pages, pdfName.replace(/\.pdf$/,''));
+  }finally{
+    if(host) host.remove();
+    btns.forEach(b => b.disabled = false);
+  }
+}
+function exportAttendancePdf(){ return exportReportPdf(exportAttendanceExcel, 'attendance'); }
+function exportApfGovtPdf(){ return exportReportPdf(exportApfGovtReport, 'egg-banana-ledger_UC'); }
+
+$('exportBtn').addEventListener('click', exportAllData);
+$('attPdfBtn').addEventListener('click', exportAttendancePdf);
+$('apfGovtPdfBtn').addEventListener('click', exportApfGovtPdf);
+$('excelBtn').addEventListener('click', exportExcel);
+$('apfGovtBtn').addEventListener('click', exportApfGovtReport);
+$('attExcelBtn').addEventListener('click', exportAttendanceExcel);
+$('ksheeraBtn').addEventListener('click', exportKsheeraReport);
+$('bisiyootaBtn').addEventListener('click', exportBisiyootaReport);
+$('pullFormBtn').addEventListener('click', pullFromForm);
+$('importBtn').addEventListener('click', () => $('importFile').click());
+$('importFile').addEventListener('change', (e) => {
+  const file = e.target.files && e.target.files[0];
+  if(file) importAllData(file);
+  e.target.value = '';
+});
+$('printBtn').addEventListener('click', () => window.print());
+$('clearBtn').addEventListener('click', () => {
+  const monthLabel = $('monthInput').value || 'ಪ್ರಸ್ತುತ';
+  if(!confirm('"' + monthLabel + '" ತಿಂಗಳ ಸೇವ್ ಆಗಿರುವ ಡೇಟಾವನ್ನು ಮಾತ್ರ ಶಾಶ್ವತವಾಗಿ ಅಳಿಸಬೇಕೆ? (ಬೇರೆ ತಿಂಗಳುಗಳ ಡೇಟಾ ಹಾಗೆಯೇ ಉಳಿಯುತ್ತದೆ)')) return;
+  if(state.currentMonth){
+    try{ localStorage.removeItem(monthStorageKey(state.currentMonth)); }catch(e){}
+    try{
+      const months = getSavedMonths().filter(m => m !== state.currentMonth);
+      localStorage.setItem(MONTHS_KEY, JSON.stringify(months));
+    }catch(e){}
+  }
+  state.days = [];
+  state.attendance = {};
+  state.grants = defaultGrants();
+  renderAll();
+});
+
+buildTabsAndPanels();
+loadState();
+renderAll();
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+
+</script>
+</body>
+</html>
